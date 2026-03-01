@@ -31,10 +31,14 @@ export async function adminLogin(
     const sessionId = nanoid(32)
     const expiresAt = new Date(Date.now() + SESSION_MAX_AGE * 1000)
 
+    console.log('[v0] adminLogin - creating session:', sessionId.substring(0, 8) + '...', 'for admin:', admin.id)
+
     await sql`
       INSERT INTO admin_sessions (id, admin_id, expires_at)
       VALUES (${sessionId}, ${admin.id}, ${expiresAt.toISOString()})
     `
+
+    console.log('[v0] adminLogin - session saved to DB, setting cookie')
 
     const cookieStore = await cookies()
     cookieStore.set(ADMIN_SESSION_COOKIE, sessionId, {
@@ -42,7 +46,7 @@ export async function adminLogin(
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: SESSION_MAX_AGE,
-      path: '/admin',
+      path: '/',
     })
 
     return { success: true }
@@ -55,6 +59,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   try {
     const cookieStore = await cookies()
     const sessionId = cookieStore.get(ADMIN_SESSION_COOKIE)?.value
+    console.log('[v0] getAdminSession - sessionId from cookie:', sessionId ? sessionId.substring(0, 8) + '...' : 'NONE')
     if (!sessionId) return null
 
     const rows = await sql`
@@ -64,9 +69,11 @@ export async function getAdminSession(): Promise<AdminSession | null> {
       WHERE s.id = ${sessionId}
         AND s.expires_at > NOW()
     `
+    console.log('[v0] getAdminSession - DB result rows:', rows.length)
     if (rows.length === 0) return null
     return rows[0] as AdminSession
-  } catch {
+  } catch (err) {
+    console.error('[v0] getAdminSession error:', err)
     return null
   }
 }
