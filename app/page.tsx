@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import * as React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import {
@@ -519,6 +519,7 @@ function CtaCard({ onDashboard }: { onDashboard: () => void }) {
    ═══════════════════════════════════════════════════════ */
 export default function HomePage() {
   const router = useRouter()
+  const pathname = usePathname()
   const [user, setUser] = useState<AuthUser | null>(null)
   const [authOpen, setAuthOpen] = useState(false)
   const [authReason, setAuthReason] = useState('')
@@ -614,9 +615,9 @@ export default function HomePage() {
                   { label: 'About',     href: '/about' },
                   { label: 'Support',   href: '/support' },
                 ].map(({ label, href, action }) => {
-                  const isActive = typeof window !== 'undefined'
-                    ? (href === '/' ? window.location.pathname === '/' : window.location.pathname.startsWith(href ?? '____'))
-                    : false
+                  const isActive = href === '/'
+                    ? pathname === '/'
+                    : href ? pathname.startsWith(href) : false
                   return (
                     <NavItem key={label} href={href} onClick={action} active={isActive}>
                       {label}
