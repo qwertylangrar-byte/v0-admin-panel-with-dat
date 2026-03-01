@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { SidebarLayout } from '@/components/app-sidebar'
 import { Input } from '@/components/ui/input'
 import { activatePromoCode } from '@/lib/auth-store'
+import { useUser } from '@/hooks/use-user'
 import {
   Check,
   ArrowRight,
@@ -215,6 +216,7 @@ function PlanCard({
 
 export default function PaymentPage() {
   const router = useRouter()
+  const user = useUser()
   const [promoCode, setPromoCode] = useState('')
   const [promoError, setPromoError] = useState('')
   const [promoLoading, setPromoLoading] = useState(false)
@@ -259,7 +261,7 @@ export default function PaymentPage() {
   }
 
   return (
-    <SidebarLayout user={null}>
+    <SidebarLayout user={user}>
         <main className="min-h-screen font-sans pb-24 lg:pb-0">
 
         {/* ══════ HERO ══════ */}

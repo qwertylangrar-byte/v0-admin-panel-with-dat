@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { SidebarLayout } from '@/components/app-sidebar'
+import { useUser } from '@/hooks/use-user'
 import {
   ArrowLeft,
   ArrowRight,
@@ -88,6 +89,7 @@ const entryBenefits = [
 
 export default function PartnershipPage() {
   const router = useRouter()
+  const user = useUser()
 
   function handlePartnershipPayment() {
     router.push('/checkout/partnership')
@@ -98,7 +100,7 @@ export default function PartnershipPage() {
       {/* Background */}
       <div className="fixed inset-0 pointer-events-none bg-[linear-gradient(to_right,#80808010_1px,transparent_1px),linear-gradient(to_bottom,#80808010_1px,transparent_1px)] bg-[size:64px_64px]" />
 
-      <SidebarLayout user={null}>
+      <SidebarLayout user={user}>
         <main className="relative z-10 mx-auto max-w-7xl px-4 py-16 pt-20 lg:pt-16">
 
         {/* Hero */}

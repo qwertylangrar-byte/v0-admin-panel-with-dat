@@ -69,10 +69,13 @@ export async function getCurrentSession(): Promise<AuthUser | null> {
       cache: 'no-store',
       credentials: 'same-origin',
     })
+    console.log('[v0] getCurrentSession /api/auth/me status:', res.status)
     if (!res.ok) return null
     const data = await res.json()
+    console.log('[v0] getCurrentSession user:', data.user?.username ?? 'null')
     return data.user ?? null
-  } catch {
+  } catch (err) {
+    console.error('[v0] getCurrentSession error:', err)
     return null
   }
 }
