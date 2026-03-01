@@ -42,7 +42,7 @@ export async function adminLogin(
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: SESSION_MAX_AGE,
-      path: '/admin',
+      path: '/',
     })
 
     return { success: true }
