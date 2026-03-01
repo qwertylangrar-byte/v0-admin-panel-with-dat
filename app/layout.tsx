@@ -11,12 +11,12 @@ export const metadata: Metadata = {
   generator: 'v0.app',
   icons: {
     icon: [
-      { url: '/logo.png', sizes: '32x32', type: 'image/png' },
-      { url: '/logo.png', sizes: '64x64', type: 'image/png' },
-      { url: '/logo.png', sizes: '192x192', type: 'image/png' },
+      { url: '/images/logo.jpeg', sizes: '32x32', type: 'image/jpeg' },
+      { url: '/images/logo.jpeg', sizes: '64x64', type: 'image/jpeg' },
+      { url: '/images/logo.jpeg', sizes: '192x192', type: 'image/jpeg' },
     ],
-    apple: { url: '/logo.png', sizes: '180x180', type: 'image/png' },
-    shortcut: '/logo.png',
+    apple: { url: '/images/logo.jpeg', sizes: '180x180', type: 'image/jpeg' },
+    shortcut: '/images/logo.jpeg',
   },
 }
 
