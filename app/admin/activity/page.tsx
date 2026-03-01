@@ -41,8 +41,8 @@ export default function AdminActivityPage() {
 
   const fetchLogs = useCallback(async (p = 1) => {
     setLoading(true)
-    const res = await fetch(`/api/admin/activity?page=${p}`)
-    if (res.status === 401) { router.push('/admin/login'); return }
+    const res = await fetch(`/api/admin/activity?page=${p}`, { credentials: 'same-origin' })
+    if (res.status === 401) { window.location.href = '/admin/login'; return }
     const data = await res.json()
     setLogs(data.logs ?? [])
     setTotal(data.total ?? 0)

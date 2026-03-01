@@ -28,6 +28,7 @@ export async function registerUser(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
+      credentials: 'same-origin',
     })
     const data = await res.json()
     if (!res.ok) return { success: false, error: data.error ?? 'Registration failed' }
@@ -46,6 +47,7 @@ export async function loginUser(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
+      credentials: 'same-origin',
     })
     const data = await res.json()
     if (!res.ok) return { success: false, error: data.error ?? 'Login failed' }
@@ -57,13 +59,16 @@ export async function loginUser(
 
 export async function logoutUser(): Promise<void> {
   try {
-    await fetch('/api/auth/logout', { method: 'POST' })
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
   } catch { /* silent */ }
 }
 
 export async function getCurrentSession(): Promise<AuthUser | null> {
   try {
-    const res = await fetch('/api/auth/me', { cache: 'no-store' })
+    const res = await fetch('/api/auth/me', {
+      cache: 'no-store',
+      credentials: 'same-origin',
+    })
     if (!res.ok) return null
     const data = await res.json()
     return data.user ?? null
@@ -81,6 +86,7 @@ export async function activatePromoCode(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code }),
+      credentials: 'same-origin',
     })
     const data = await res.json()
     if (!res.ok) return { success: false, error: data.error ?? 'Invalid key' }

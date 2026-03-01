@@ -1,10 +1,18 @@
 import { NextResponse } from 'next/server'
-import { logoutUser } from '@/lib/server-auth'
+import { cookies } from 'next/headers'
+import { sql } from '@/lib/db'
+import { SESSION_COOKIE } from '@/lib/server-auth'
 
 export async function POST() {
   try {
-    await logoutUser()
-    return NextResponse.json({ success: true })
+    const cookieStore = await cookies()
+    const sessionId = cookieStore.get(SESSION_COOKIE)?.value
+    if (sessionId) {
+      await sql`DELETE FROM sessions WHERE id = ${sessionId}`
+    }
+    const response = NextResponse.json({ success: true })
+    response.cookies.set(SESSION_COOKIE, '', { maxAge: 0, path: '/' })
+    return response
   } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }

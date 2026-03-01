@@ -549,8 +549,8 @@ export default function HomePage() {
     router.push('/partnership')
   }
   const handleAuthSuccess = () => {
-    refreshSession().then(session => setUser(session))
-    router.push(authTarget === 'dashboard' ? '/dashboard' : '/partnership')
+    // Full page reload to ensure session cookie is sent
+    window.location.href = authTarget === 'dashboard' ? '/dashboard' : '/partnership'
   }
 
   return (

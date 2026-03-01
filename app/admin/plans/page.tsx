@@ -117,9 +117,9 @@ export default function AdminPlansPage() {
   const [msg, setMsg] = useState('')
 
   useEffect(() => {
-    fetch('/api/admin/plans')
+    fetch('/api/admin/plans', { credentials: 'same-origin' })
       .then(r => {
-        if (r.status === 401) { router.push('/admin/login'); return null }
+        if (r.status === 401) { window.location.href = '/admin/login'; return null }
         return r.json()
       })
       .then(data => { if (data?.plans) setPlans(data.plans) })
@@ -131,6 +131,7 @@ export default function AdminPlansPage() {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
+      credentials: 'same-origin',
     })
     const json = await res.json()
     if (res.ok && json.plan) {

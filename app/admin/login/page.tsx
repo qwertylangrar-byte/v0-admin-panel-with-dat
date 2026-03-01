@@ -30,7 +30,6 @@ export default function AdminLoginPage() {
         credentials: 'same-origin',
       })
       const data = await res.json()
-      console.log('[v0] Admin login response:', res.status, data)
       if (!res.ok) {
         setError(data.error ?? 'Invalid credentials')
         return

@@ -34,8 +34,8 @@ export function AdminSidebar() {
     pathname === href || pathname.startsWith(href + '/')
 
   const handleLogout = async () => {
-    await fetch('/api/admin/logout', { method: 'POST' })
-    router.push('/admin/login')
+    await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' })
+    window.location.href = '/admin/login'
   }
 
   return (

@@ -60,9 +60,9 @@ export default function AdminUserDetailPage() {
   const [partDays, setPartDays] = useState('30')
 
   useEffect(() => {
-    fetch(`/api/admin/users/${userId}`)
+    fetch(`/api/admin/users/${userId}`, { credentials: 'same-origin' })
       .then(r => {
-        if (r.status === 401) { router.push('/admin/login'); return null }
+        if (r.status === 401) { window.location.href = '/admin/login'; return null }
         return r.json()
       })
       .then(data => { if (data?.user) setUser(data.user) })
@@ -78,6 +78,7 @@ export default function AdminUserDetailPage() {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, ...extra }),
+        credentials: 'same-origin',
       })
       const data = await res.json()
       if (!res.ok) { setMsg(data.error ?? 'Failed'); return }

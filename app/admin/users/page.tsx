@@ -31,8 +31,8 @@ export default function AdminUsersPage() {
   const fetchUsers = useCallback(async (p = 1, q = '') => {
     setLoading(true)
     const params = new URLSearchParams({ page: String(p), search: q })
-    const res = await fetch(`/api/admin/users?${params}`)
-    if (res.status === 401) { router.push('/admin/login'); return }
+    const res = await fetch(`/api/admin/users?${params}`, { credentials: 'same-origin' })
+    if (res.status === 401) { window.location.href = '/admin/login'; return }
     const data = await res.json()
     setUsers(data.users ?? [])
     setTotal(data.total ?? 0)
