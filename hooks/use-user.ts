@@ -7,10 +7,7 @@ export function useUser() {
   const [user, setUser] = useState<AuthUser | null>(null)
 
   useEffect(() => {
-    refreshSession().then(s => {
-      console.log('[v0] useUser refreshSession result:', s)
-      setUser(s)
-    })
+    refreshSession().then(s => setUser(s))
   }, [])
 
   return user

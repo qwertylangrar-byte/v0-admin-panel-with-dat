@@ -138,7 +138,6 @@ export async function getSession(): Promise<SessionUser | null> {
   try {
     const cookieStore = await cookies()
     const sessionId = cookieStore.get(SESSION_COOKIE)?.value
-    console.log('[v0] getSession cookie:', sessionId ? sessionId.substring(0, 8) + '...' : 'NONE')
     if (!sessionId) return null
 
     const rows = await sql`
