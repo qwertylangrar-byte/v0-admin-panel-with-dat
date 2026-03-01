@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { SidebarLayout } from '@/components/app-sidebar'
 import { Input } from '@/components/ui/input'
@@ -20,7 +20,7 @@ import {
 
 // ─── Plan data ────────────────────────────────────────────────────────────────
 
-const plans = [
+const defaultPlans = [
   {
     id: '3days',
     label: 'Starter',
@@ -86,6 +86,11 @@ const plans = [
     ],
   },
 ]
+
+// runtime prices override defaultPlans prices
+function applyPrices(base: typeof defaultPlans, live: Record<string, number>) {
+  return base.map(p => ({ ...p, price: live[p.id] ?? p.price }))
+}
 
 const halfYearFeatures = [
   'Instant activation',
@@ -214,6 +219,22 @@ export default function PaymentPage() {
   const [promoError, setPromoError] = useState('')
   const [promoLoading, setPromoLoading] = useState(false)
   const [promoSuccess, setPromoSuccess] = useState(false)
+  const [livePrices, setLivePrices] = useState<Record<string, number>>({})
+  const [sixMonthPrice, setSixMonthPrice] = useState(499)
+
+  useEffect(() => {
+    fetch('/api/plans')
+      .then(r => r.json())
+      .then((rows: { plan_id: string; price: number }[]) => {
+        const map: Record<string, number> = {}
+        for (const row of rows) map[row.plan_id] = Number(row.price)
+        setLivePrices(map)
+        if (map['6months']) setSixMonthPrice(map['6months'])
+      })
+      .catch(() => {})
+  }, [])
+
+  const plans = applyPrices(defaultPlans, livePrices)
 
   const go = (id: string) => router.push(`/checkout/${id}`)
 
@@ -324,10 +345,10 @@ export default function PaymentPage() {
                     <div className="flex items-baseline gap-2">
                       <span className="text-2xl font-bold text-primary/60">$</span>
                       <span className="text-5xl sm:text-6xl md:text-7xl font-black text-primary tracking-tighter tabular-nums leading-none">
-                        499
+                        {sixMonthPrice}
                       </span>
                       <div className="flex flex-col self-end mb-2 ml-1">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-primary/50">~$83/mo</span>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-primary/50">~${Math.round(sixMonthPrice/6)}/mo</span>
                         <span className="text-[10px] text-muted-foreground">save 44%</span>
                       </div>
                     </div>

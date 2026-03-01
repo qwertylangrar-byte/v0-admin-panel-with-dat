@@ -145,7 +145,27 @@ function StepIndicator({ step }: { step: Step }) {
 export default function CheckoutPage() {
   const params  = useParams()
   const planId  = (params?.planId as string) ?? ''
-  const plan    = PLANS[planId] ?? PLANS['7days']
+
+  // Merge live DB prices into local PLANS map
+  const [plans, setPlans] = useState(PLANS)
+  useEffect(() => {
+    fetch('/api/plans')
+      .then(r => r.json())
+      .then((rows: { plan_id: string; price: number; name: string }[]) => {
+        setPlans(prev => {
+          const next = { ...prev }
+          for (const row of rows) {
+            if (next[row.plan_id]) {
+              next[row.plan_id] = { ...next[row.plan_id], price: Number(row.price) }
+            }
+          }
+          return next
+        })
+      })
+      .catch(() => {})
+  }, [])
+
+  const plan = plans[planId] ?? plans['7days']
 
   const [step,         setStep]         = useState<Step>('coin')
   const [coin,         setCoin]         = useState<SelectedCoin | null>(null)
