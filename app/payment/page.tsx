@@ -109,7 +109,7 @@ function PlanCard({
   plan,
   onClick,
 }: {
-  plan: (typeof plans)[0]
+  plan: (typeof defaultPlans)[0]
   onClick: () => void
 }) {
   const isPopular = plan.popular
