@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 import { SidebarLayout } from '@/components/app-sidebar'
+import { useUser } from '@/hooks/use-user'
 import {
   ArrowLeft, Check, Copy, Tag, Mail, ShieldCheck,
   Zap, Clock, Crown, Star, ChevronRight, Sparkles,
@@ -145,6 +146,7 @@ function StepIndicator({ step }: { step: Step }) {
 export default function CheckoutPage() {
   const params  = useParams()
   const planId  = (params?.planId as string) ?? ''
+  const currentUser = useUser()
 
   // Merge live DB prices into local PLANS map
   const [plans, setPlans] = useState(PLANS)
@@ -256,7 +258,7 @@ export default function CheckoutPage() {
       <div className="fixed top-[-100px] right-[-60px] w-[380px] h-[380px] rounded-full pointer-events-none" style={{ background: 'oklch(0.72 0.17 158 / 0.07)', filter: 'blur(110px)' }} />
       <div className="fixed bottom-[-80px] left-[100px] w-[300px] h-[300px] rounded-full pointer-events-none" style={{ background: 'oklch(0.65 0.18 248 / 0.05)', filter: 'blur(90px)' }} />
 
-      <SidebarLayout user={null}>
+      <SidebarLayout user={currentUser}>
         {/* Extra bottom padding on mobile so QR and payment details clear the bottom nav */}
         <main className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:py-12 pt-6 lg:pt-12 pb-32 lg:pb-12">
 

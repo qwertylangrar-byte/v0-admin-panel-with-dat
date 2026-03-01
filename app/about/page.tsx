@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { SidebarLayout } from '@/components/app-sidebar'
+import { useUser } from '@/hooks/use-user'
 import {
   ArrowRight,
   Fingerprint,
@@ -83,9 +84,10 @@ const values = [
 ]
 
 export default function AboutPage() {
+  const user = useUser()
   return (
-    <div className="min-h-screen bg-background">
-      <SidebarLayout user={null}>
+  <div className="min-h-screen bg-background">
+  <SidebarLayout user={user}>
           <main className="relative z-10 pb-24 lg:pb-0">
 
           {/* ═══ HERO ═══ */}

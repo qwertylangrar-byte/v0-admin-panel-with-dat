@@ -7,16 +7,18 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { SidebarLayout } from '@/components/app-sidebar'
 import { CheckCircle2, ArrowRight, Zap, ShieldCheck, MessageCircle } from 'lucide-react'
+import { useUser } from '@/hooks/use-user'
 
 function PaymentSuccessContent() {
   const searchParams = useSearchParams()
   const plan = searchParams.get('plan')
+  const user = useUser()
 
   return (
     <div className="min-h-screen bg-background font-sans">
       <div className="fixed inset-0 pointer-events-none bg-[linear-gradient(to_right,#80808010_1px,transparent_1px),linear-gradient(to_bottom,#80808010_1px,transparent_1px)] bg-[size:64px_64px]" />
 
-      <SidebarLayout user={null}>
+      <SidebarLayout user={user}>
         <div className="flex items-center justify-center min-h-screen p-4 pt-20 lg:pt-4">
           <div className="relative z-10 w-full max-w-lg">
 
