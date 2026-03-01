@@ -48,10 +48,7 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
-            style={{ background: 'linear-gradient(135deg, oklch(0.55 0.2 280) 0%, oklch(0.45 0.22 290) 100%)', boxShadow: '0 0 30px oklch(0.55 0.2 280 / 0.4)' }}>
-            <ShieldCheck className="h-7 w-7 text-white" />
-          </div>
+          <img src="/images/logo.jpeg" alt="ROLF OTP" width={56} height={56} className="rounded-2xl mb-4" style={{ boxShadow: '0 0 30px oklch(0.72 0.17 158 / 0.4)' }} />
           <h1 className="text-xl font-bold text-white">ROLF OTP</h1>
           <p className="text-sm text-[#666] mt-1">Admin Panel</p>
         </div>

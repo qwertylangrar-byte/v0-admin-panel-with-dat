@@ -46,10 +46,7 @@ export function AdminSidebar() {
       {/* Logo */}
       <div className="h-16 flex items-center px-5 border-b border-[#1a1a1a] flex-shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-            style={{ background: 'linear-gradient(135deg, oklch(0.55 0.2 280) 0%, oklch(0.45 0.22 290) 100%)' }}>
-            <ShieldCheck className="h-4 w-4 text-white" />
-          </div>
+          <img src="/images/logo.jpeg" alt="ROLF OTP" width={32} height={32} className="rounded-lg flex-shrink-0" />
           <div>
             <p className="text-sm font-bold text-white leading-none">ROLF OTP</p>
             <p className="text-[10px] text-[#555] mt-0.5">Admin Panel</p>

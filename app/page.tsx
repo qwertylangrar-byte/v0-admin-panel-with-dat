@@ -584,7 +584,7 @@ export default function HomePage() {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 flex-shrink-0 group">
             <div className="relative">
-              <img src="/logo.png" alt="ROLF OTP" width={52} height={52} className="rounded-2xl transition-transform duration-300 group-hover:scale-105" />
+              <img src="/images/logo.jpeg" alt="ROLF OTP" width={52} height={52} className="rounded-2xl transition-transform duration-300 group-hover:scale-105" />
               <span className="absolute -inset-1 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
                 style={{ background: 'radial-gradient(circle, oklch(0.72 0.17 158 / 0.25) 0%, transparent 70%)' }} />
             </div>
@@ -885,7 +885,7 @@ export default function HomePage() {
       <footer className="relative z-10 border-t border-border/40 py-8 px-4 sm:px-6" style={{ borderTopColor: 'oklch(0.22 0.007 240 / 0.50)' }}>
         <div className="container mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-between gap-5">
           <Link href="/" className="flex items-center gap-2">
-            <Image src="/logo.png" alt="ROLF OTP" width={40} height={40} className="rounded-xl" />
+            <Image src="/images/logo.jpeg" alt="ROLF OTP" width={40} height={40} className="rounded-xl" />
             <span className="text-sm font-black tracking-tight">ROLF{' '}<span style={{ background: 'linear-gradient(135deg, oklch(0.76 0.19 158) 0%, oklch(0.68 0.18 248) 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>OTP</span></span>
           </Link>
           <nav className="flex flex-wrap items-center justify-center gap-5 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
