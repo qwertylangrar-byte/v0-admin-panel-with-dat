@@ -119,7 +119,7 @@ export default function AccountPage() {
             <DetailRow
               icon={<ShieldCheck className="h-4 w-4 text-primary" />}
               label="Account ID"
-              value={<span className="font-mono text-xs">{user.id.slice(0, 8).toUpperCase()}</span>}
+              value={<span className="font-mono text-xs">{String(user.id).padStart(8, '0').toUpperCase()}</span>}
             />
           </div>
         </div>

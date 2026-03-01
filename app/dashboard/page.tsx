@@ -395,7 +395,7 @@ function NoSubView({ user, memberSince, quickPlans, features, faq }: {
                   <div className="flex flex-col gap-3.5">
                     {([
                       { Icon: UserCircle, label: 'Username', val: user?.username || 'N/A', mono: false },
-                      { Icon: ShieldCheck, label: 'User ID', val: user?.id?.slice(0, 12) || 'N/A', mono: true },
+                      { Icon: ShieldCheck, label: 'User ID', val: user?.id ? String(user.id).padStart(8, '0') : 'N/A', mono: true },
                       { Icon: Clock, label: 'Member Since', val: memberSince, mono: false },
                     ] as { Icon: React.ElementType; label: string; val: string; mono: boolean }[]).map(({ Icon, label, val, mono }, i) => (
                       <div key={label} className={cn(

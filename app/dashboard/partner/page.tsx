@@ -374,7 +374,7 @@ function OverviewTab({ user, balance, apiKey, heroVisible }: { user: AuthUser | 
           <div className="space-y-3">
             {[
               { label: 'Username', value: user?.username || 'N/A' },
-              { label: 'Partner ID', value: user?.id?.slice(0, 16) + '...' || 'N/A' },
+              { label: 'Partner ID', value: user?.id ? `P-${String(user.id).padStart(8, '0')}` : 'N/A' },
               { label: 'Member Since', value: memberSince },
               { label: 'Plan', value: user?.subscriptionPlan || 'Partnership' },
               { label: 'Expires', value: expiresAt },
