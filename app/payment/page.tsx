@@ -238,26 +238,24 @@ export default function PaymentPage() {
 
   const go = (id: string) => router.push(`/checkout/${id}`)
 
-  const handlePromo = () => {
+  const handlePromo = async () => {
     if (!promoCode.trim()) return
     setPromoLoading(true)
     setPromoError('')
-    setTimeout(() => {
-      const result = activatePromoCode(promoCode)
-      setPromoLoading(false)
-      if (result.success) {
-        setPromoSuccess(true)
-        setTimeout(() => {
-          if (result.isPartnership) {
-            router.push('/dashboard/partner')
-          } else {
-            router.push('/dashboard')
-          }
-        }, 600)
-      } else {
-        setPromoError(result.error || 'Invalid promo code')
-      }
-    }, 800)
+    const result = await activatePromoCode(promoCode)
+    setPromoLoading(false)
+    if (result.success) {
+      setPromoSuccess(true)
+      setTimeout(() => {
+        if (result.isPartnership) {
+          router.push('/dashboard/partner')
+        } else {
+          router.push('/dashboard')
+        }
+      }, 600)
+    } else {
+      setPromoError(result.error || 'Invalid promo code')
+    }
   }
 
   return (
