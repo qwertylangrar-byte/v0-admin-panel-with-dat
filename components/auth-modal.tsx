@@ -101,10 +101,9 @@ export function AuthModal({ open, onOpenChange, reason, onSuccess, initialMode }
     if (!username.trim() || !password.trim()) { setError('Please fill in all fields'); return }
     if (password.length < 4) { setError('Password must be at least 4 characters'); return }
     setLoading(true); setError('')
-    await new Promise(r => setTimeout(r, 300))
     const result = mode === 'login'
-      ? loginUser(username.trim(), password)
-      : registerUser(username.trim(), password)
+      ? await loginUser(username.trim(), password)
+      : await registerUser(username.trim(), password)
     setLoading(false)
     if (!result.success) { setError(result.error || 'An error occurred'); return }
     onOpenChange(false)
