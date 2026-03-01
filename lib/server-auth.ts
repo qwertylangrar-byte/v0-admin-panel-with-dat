@@ -30,8 +30,8 @@ export interface SessionUser {
   createdAt: string
 }
 
-const SESSION_COOKIE = 'rolf_session'
-const SESSION_MAX_AGE = 60 * 60 * 24 * 30 // 30 days
+export const SESSION_COOKIE = 'rolf_session'
+export const SESSION_MAX_AGE = 60 * 60 * 24 * 30 // 30 days
 
 function toSessionUser(user: DbUser): SessionUser {
   const now = new Date()
@@ -53,11 +53,24 @@ function toSessionUser(user: DbUser): SessionUser {
   }
 }
 
+// Creates session row in DB and returns cookie value + options to be set by the caller
+export async function createSessionToken(userId: number): Promise<{ sessionId: string }> {
+  const sessionId = nanoid(32)
+  const expiresAt = new Date(Date.now() + SESSION_MAX_AGE * 1000)
+
+  await sql`
+    INSERT INTO sessions (id, user_id, expires_at)
+    VALUES (${sessionId}, ${userId}, ${expiresAt.toISOString()})
+  `
+
+  return { sessionId }
+}
+
 export async function registerUser(
   username: string,
   password: string,
   email?: string,
-): Promise<{ success: boolean; error?: string; user?: SessionUser }> {
+): Promise<{ success: boolean; error?: string; user?: SessionUser; sessionId?: string }> {
   try {
     const existing = await sql`
       SELECT id FROM users
@@ -79,8 +92,8 @@ export async function registerUser(
     `
     const user = rows[0] as DbUser
     const sessionUser = toSessionUser(user)
-    await createSession(user.id)
-    return { success: true, user: sessionUser }
+    const { sessionId } = await createSessionToken(user.id)
+    return { success: true, user: sessionUser, sessionId }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err)
     if (message.includes('unique') || message.includes('duplicate')) {
@@ -93,7 +106,7 @@ export async function registerUser(
 export async function loginUser(
   username: string,
   password: string,
-): Promise<{ success: boolean; error?: string; user?: SessionUser }> {
+): Promise<{ success: boolean; error?: string; user?: SessionUser; sessionId?: string }> {
   try {
     const rows = await sql`
       SELECT id, username, email, balance, password_hash, subscription_type,
@@ -114,30 +127,11 @@ export async function loginUser(
       return { success: false, error: 'Incorrect username or password' }
     }
     const sessionUser = toSessionUser(user)
-    await createSession(user.id)
-    return { success: true, user: sessionUser }
+    const { sessionId } = await createSessionToken(user.id)
+    return { success: true, user: sessionUser, sessionId }
   } catch {
     return { success: false, error: 'Login failed. Please try again.' }
   }
-}
-
-async function createSession(userId: number) {
-  const sessionId = nanoid(32)
-  const expiresAt = new Date(Date.now() + SESSION_MAX_AGE * 1000)
-
-  await sql`
-    INSERT INTO sessions (id, user_id, expires_at)
-    VALUES (${sessionId}, ${userId}, ${expiresAt.toISOString()})
-  `
-
-  const cookieStore = await cookies()
-  cookieStore.set(SESSION_COOKIE, sessionId, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: SESSION_MAX_AGE,
-    path: '/',
-  })
 }
 
 export async function getSession(): Promise<SessionUser | null> {

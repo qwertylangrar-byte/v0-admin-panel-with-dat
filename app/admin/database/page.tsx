@@ -19,9 +19,9 @@ export default function AdminDatabasePage() {
   const [running, setRunning] = useState(false)
 
   useEffect(() => {
-    fetch('/api/admin/database')
+    fetch('/api/admin/database', { credentials: 'same-origin' })
       .then(r => {
-        if (r.status === 401) { router.push('/admin/login'); return null }
+        if (r.status === 401) { window.location.href = '/admin/login'; return null }
         return r.json()
       })
       .then(data => { if (data?.tables) setTables(data.tables) })
@@ -38,6 +38,7 @@ export default function AdminDatabasePage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query }),
+        credentials: 'same-origin',
       })
       const data = await res.json()
       if (!res.ok) {

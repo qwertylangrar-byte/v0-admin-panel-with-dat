@@ -39,8 +39,8 @@ export default function AdminKeysPage() {
 
   const fetchKeys = useCallback(async (p = 1) => {
     setLoading(true)
-    const res = await fetch(`/api/admin/keys?page=${p}`)
-    if (res.status === 401) { router.push('/admin/login'); return }
+    const res = await fetch(`/api/admin/keys?page=${p}`, { credentials: 'same-origin' })
+    if (res.status === 401) { window.location.href = '/admin/login'; return }
     const data = await res.json()
     setKeys(data.keys ?? [])
     setTotal(data.total ?? 0)
@@ -59,6 +59,7 @@ export default function AdminKeysPage() {
       const res = await fetch('/api/admin/keys', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
         body: JSON.stringify({
           type: keyType,
           plan: keyType !== 'balance' ? plan : null,

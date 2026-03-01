@@ -32,7 +32,7 @@ export default function AccountPage() {
 
   const handleLogout = async () => {
     await logoutUser()
-    router.push('/')
+    window.location.href = '/'
   }
 
   if (!user) return null

@@ -132,7 +132,7 @@ export function AppSidebar({ user }: { user: AuthUser | null }) {
           </div>
           {user && (
             <button
-              onClick={async () => { await logoutUser(); router.push('/') }}
+              onClick={async () => { await logoutUser(); window.location.href = '/' }}
               className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all w-full"
             >
               <LogOut className="h-4 w-4 flex-shrink-0" />
@@ -259,8 +259,8 @@ export function AppSidebar({ user }: { user: AuthUser | null }) {
 
                 {user && (
                   <button
-                    onTouchEnd={async (e) => { e.preventDefault(); await logoutUser(); setDrawerOpen(false); router.push('/') }}
-                    onClick={async () => { await logoutUser(); setDrawerOpen(false); router.push('/') }}
+                    onTouchEnd={async (e) => { e.preventDefault(); await logoutUser(); window.location.href = '/' }}
+                    onClick={async () => { await logoutUser(); window.location.href = '/' }}
                     className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors w-full tap-target"
                   >
                     <LogOut className="h-5 w-5 flex-shrink-0" />

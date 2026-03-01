@@ -49,22 +49,12 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     fetch('/api/admin/stats', { credentials: 'same-origin' })
-      .then(async r => {
-        console.log('[v0] Admin stats response status:', r.status)
-        if (r.status === 401) {
-          console.log('[v0] Admin not authenticated, redirecting to login')
-          window.location.href = '/admin/login'
-          return null
-        }
+      .then(r => {
+        if (r.status === 401) { window.location.href = '/admin/login'; return null }
         return r.json()
       })
-      .then(data => {
-        if (data) {
-          console.log('[v0] Admin stats loaded:', data)
-          setStats(data)
-        }
-      })
-      .catch(err => console.error('[v0] Admin stats error:', err))
+      .then(data => { if (data) setStats(data) })
+      .catch(() => {})
       .finally(() => setLoading(false))
   }, [router])
 

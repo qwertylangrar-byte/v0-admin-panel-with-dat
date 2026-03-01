@@ -6,9 +6,10 @@ export async function GET() {
     const plans = await sql`
       SELECT id, plan_id, name, description, price, duration_days, category, is_active
       FROM plan_prices
+      WHERE is_active = TRUE
       ORDER BY category, price ASC
     `
-    return NextResponse.json({ plans })
+    return NextResponse.json(plans)
   } catch {
     return NextResponse.json({ error: 'Failed to fetch plans' }, { status: 500 })
   }
