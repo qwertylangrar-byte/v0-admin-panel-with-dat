@@ -27,13 +27,16 @@ export default function AdminLoginPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), password }),
+        credentials: 'same-origin',
       })
       const data = await res.json()
+      console.log('[v0] Admin login response:', res.status, data)
       if (!res.ok) {
         setError(data.error ?? 'Invalid credentials')
         return
       }
-      router.push('/admin/dashboard')
+      // Full page reload to ensure cookie is picked up
+      window.location.href = '/admin/dashboard'
     } catch {
       setError('Network error. Please try again.')
     } finally {
