@@ -902,10 +902,11 @@ export default function PartnerDashboardPage() {
   const [activeTab, setActiveTab] = useState<Tab>('overview')
 
   useEffect(() => {
-    const session = refreshSession()
-    if (!session) { router.push('/'); return }
-    setUser(session)
-    setHasPartnership(session.hasPartnership ?? false)
+    refreshSession().then(session => {
+      if (!session) { router.push('/'); return }
+      setUser(session)
+      setHasPartnership(session.hasPartnership ?? false)
+    })
     const t = setTimeout(() => setHeroVisible(true), 80)
     return () => clearTimeout(t)
   }, [router])

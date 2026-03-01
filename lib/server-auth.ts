@@ -27,6 +27,7 @@ export interface SessionUser {
   hasPartnership: boolean
   partnershipType: string | null
   partnershipExpiresAt: string | null
+  createdAt: string
 }
 
 const SESSION_COOKIE = 'rolf_session'
@@ -48,6 +49,7 @@ function toSessionUser(user: DbUser): SessionUser {
     hasPartnership: !!user.partnership_type && (!partExpires || partExpires > now),
     partnershipType: user.partnership_type,
     partnershipExpiresAt: user.partnership_expires_at,
+    createdAt: user.created_at,
   }
 }
 

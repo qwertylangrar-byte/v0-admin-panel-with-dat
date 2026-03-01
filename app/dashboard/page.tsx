@@ -515,10 +515,11 @@ export default function DashboardPage() {
   const [heroVisible, setHeroVisible] = useState(false)
 
   useEffect(() => {
-    const session = refreshSession()
-    if (!session) { router.push('/'); return }
-    setUser(session)
-    setHasSubscription(session.hasSubscription)
+    refreshSession().then(session => {
+      if (!session) { router.push('/'); return }
+      setUser(session)
+      setHasSubscription(session.hasSubscription)
+    })
     const t = setTimeout(() => setHeroVisible(true), 80)
     return () => clearTimeout(t)
   }, [router])

@@ -16,6 +16,7 @@ export interface AuthUser {
   hasPartnership: boolean
   partnershipType: string | null
   partnershipExpiresAt: string | null
+  createdAt: string
 }
 
 export async function registerUser(

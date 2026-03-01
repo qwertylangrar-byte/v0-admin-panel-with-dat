@@ -134,7 +134,7 @@ function FloatingCountries() {
   )
 }
 
-/* ── NavItem (pill nav) ──�����������������───────────────────────────── */
+/* ── NavItem (pill nav) ──�������������������───────────────────────────── */
 function NavItem({ href, children, onClick, active }: { href?: string; children: React.ReactNode; onClick?: () => void; active?: boolean }) {
   const cls = cn(
     'relative px-4 py-1.5 text-[11px] font-bold tracking-widest uppercase rounded-xl transition-all duration-200',
@@ -528,7 +528,7 @@ export default function HomePage() {
   const [heroVisible, setHeroVisible] = useState(false)
 
   useEffect(() => {
-    const session = refreshSession(); setUser(session)
+    refreshSession().then(session => setUser(session))
     const t = setTimeout(() => setHeroVisible(true), 80)
     const onScroll = () => setScrolled(window.scrollY > 20)
     window.addEventListener('scroll', onScroll)
@@ -549,7 +549,7 @@ export default function HomePage() {
     router.push('/partnership')
   }
   const handleAuthSuccess = () => {
-    const session = refreshSession(); setUser(session)
+    refreshSession().then(session => setUser(session))
     router.push(authTarget === 'dashboard' ? '/dashboard' : '/partnership')
   }
 

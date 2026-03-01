@@ -24,16 +24,14 @@ export default function AccountPage() {
   const [user, setUser] = useState<AuthUser | null>(null)
 
   useEffect(() => {
-    const session = refreshSession()
-    if (!session) {
-      router.push('/')
-      return
-    }
-    setUser(session)
+    refreshSession().then(session => {
+      if (!session) { router.push('/'); return }
+      setUser(session)
+    })
   }, [router])
 
-  const handleLogout = () => {
-    logoutUser()
+  const handleLogout = async () => {
+    await logoutUser()
     router.push('/')
   }
 
