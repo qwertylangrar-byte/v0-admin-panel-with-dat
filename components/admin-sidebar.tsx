@@ -12,79 +12,98 @@ import {
   Activity,
   Settings,
   LogOut,
-  ShieldCheck,
   BarChart3,
+  ChevronRight,
 } from 'lucide-react'
 
-const NAV_ITEMS = [
-  { icon: LayoutDashboard, label: 'Dashboard',  href: '/admin/dashboard' },
-  { icon: Users,           label: 'Users',       href: '/admin/users' },
-  { icon: Key,             label: 'Keys',        href: '/admin/keys' },
-  { icon: DollarSign,      label: 'Plans',       href: '/admin/plans' },
-  { icon: BarChart3,       label: 'Activity',    href: '/admin/activity' },
-  { icon: Database,        label: 'Database',    href: '/admin/database' },
-  { icon: Settings,        label: 'Settings',    href: '/admin/settings' },
+const NAV_GROUPS = [
+  {
+    label: 'Overview',
+    items: [
+      { icon: LayoutDashboard, label: 'Dashboard', href: '/admin/dashboard' },
+      { icon: Activity,        label: 'Activity',  href: '/admin/activity' },
+    ],
+  },
+  {
+    label: 'Management',
+    items: [
+      { icon: Users,      label: 'Users',    href: '/admin/users' },
+      { icon: Key,        label: 'Keys',     href: '/admin/keys' },
+      { icon: DollarSign, label: 'Plans',    href: '/admin/plans' },
+      { icon: BarChart3,  label: 'Database', href: '/admin/database' },
+    ],
+  },
+  {
+    label: 'System',
+    items: [
+      { icon: Settings, label: 'Settings', href: '/admin/settings' },
+    ],
+  },
 ]
 
 export function AdminSidebar() {
   const pathname = usePathname()
-  const router = useRouter()
+  const router   = useRouter()
 
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + '/')
 
   const handleLogout = async () => {
-    await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' })
+    await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' })
     window.location.href = '/admin/login'
   }
 
   return (
-    <aside
-      className="fixed top-0 left-0 z-50 h-full w-56 flex flex-col"
-      style={{ background: '#0d0d0d', borderRight: '1px solid #1a1a1a' }}
-    >
+    <aside className="fixed top-0 left-0 z-50 h-full w-60 flex flex-col bg-[#080808] border-r border-white/[0.06]">
       {/* Logo */}
-      <div className="h-16 flex items-center px-5 border-b border-[#1a1a1a] flex-shrink-0">
-        <div className="flex items-center gap-2.5">
-          <img src="/images/logo.jpeg" alt="ROLF OTP" width={32} height={32} className="rounded-lg flex-shrink-0" />
-          <div>
-            <p className="text-sm font-bold text-white leading-none">ROLF OTP</p>
-            <p className="text-[10px] text-[#555] mt-0.5">Admin Panel</p>
-          </div>
+      <div className="h-[60px] flex items-center px-4 border-b border-white/[0.06] flex-shrink-0 gap-3">
+        <div className="w-8 h-8 rounded-lg overflow-hidden flex-shrink-0 ring-1 ring-white/10">
+          <img src="/images/logo.jpeg" alt="ROLF OTP" width={32} height={32} className="w-full h-full object-cover" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-[13px] font-bold text-white leading-none tracking-tight">ROLF OTP</p>
+          <p className="text-[10px] text-white/25 mt-[3px] tracking-wide uppercase font-medium">Admin Panel</p>
         </div>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto">
-        {NAV_ITEMS.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={cn(
-              'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all',
-              isActive(item.href)
-                ? 'text-white'
-                : 'text-[#555] hover:text-[#aaa] hover:bg-white/5'
-            )}
-            style={isActive(item.href) ? {
-              background: 'linear-gradient(135deg, oklch(0.55 0.2 280 / 0.2) 0%, oklch(0.45 0.22 290 / 0.1) 100%)',
-              border: '1px solid oklch(0.55 0.2 280 / 0.3)',
-            } : { border: '1px solid transparent' }}
-          >
-            <item.icon className={cn('h-4 w-4 flex-shrink-0', isActive(item.href) ? 'text-[oklch(0.75_0.2_280)]' : '')} />
-            {item.label}
-          </Link>
+      <nav className="flex-1 px-2 py-4 flex flex-col gap-5 overflow-y-auto">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label}>
+            <p className="text-[9px] font-semibold text-white/20 uppercase tracking-widest px-3 mb-1.5">{group.label}</p>
+            <div className="flex flex-col gap-0.5">
+              {group.items.map((item) => {
+                const active = isActive(item.href)
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      'group flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all duration-150',
+                      active
+                        ? 'text-white bg-white/[0.08]'
+                        : 'text-white/35 hover:text-white/70 hover:bg-white/[0.04]'
+                    )}
+                  >
+                    <item.icon className={cn('h-[15px] w-[15px] flex-shrink-0 transition-colors', active ? 'text-[#2dd4a0]' : 'text-white/25 group-hover:text-white/50')} />
+                    <span className="flex-1">{item.label}</span>
+                    {active && <div className="w-1 h-1 rounded-full bg-[#2dd4a0]" />}
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
         ))}
       </nav>
 
-      {/* Logout */}
-      <div className="px-3 py-4 border-t border-[#1a1a1a] flex-shrink-0">
+      {/* Bottom */}
+      <div className="px-2 py-3 border-t border-white/[0.06] flex-shrink-0">
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#ef4444] hover:bg-red-500/10 transition-all w-full"
+          className="group flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-white/30 hover:text-red-400 hover:bg-red-500/[0.07] transition-all duration-150 w-full"
         >
-          <LogOut className="h-4 w-4 flex-shrink-0" />
-          Logout
+          <LogOut className="h-[15px] w-[15px] flex-shrink-0 transition-colors group-hover:text-red-400" />
+          Sign Out
         </button>
       </div>
     </aside>
@@ -93,9 +112,9 @@ export function AdminSidebar() {
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
+    <div className="min-h-screen bg-[#050505] text-white">
       <AdminSidebar />
-      <main className="pl-56 min-h-screen">
+      <main className="pl-60 min-h-screen">
         {children}
       </main>
     </div>

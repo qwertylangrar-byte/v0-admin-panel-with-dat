@@ -1,40 +1,31 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react'
+import { Eye, EyeOff, Lock } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 
 export default function AdminLoginPage() {
-  const router = useRouter()
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
+  const [username,     setUsername]     = useState('')
+  const [password,     setPassword]     = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [error,        setError]        = useState('')
+  const [loading,      setLoading]      = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!username.trim() || !password.trim()) {
-      setError('Please fill in all fields')
-      return
-    }
+    if (!username.trim() || !password.trim()) { setError('Please fill in all fields'); return }
     setLoading(true)
     setError('')
     try {
-      const res = await fetch('/api/admin/login', {
+      const res  = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), password }),
-        credentials: 'same-origin',
+        credentials: 'include',
       })
       const data = await res.json()
-      if (!res.ok) {
-        setError(data.error ?? 'Invalid credentials')
-        return
-      }
-      // Full page reload to ensure cookie is picked up
+      if (!res.ok) { setError(data.error ?? 'Invalid credentials'); return }
       window.location.href = '/admin/dashboard'
     } catch {
       setError('Network error. Please try again.')
@@ -44,32 +35,48 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0a0a0a] px-4">
-      <div className="w-full max-w-sm">
-        {/* Logo */}
+    <div className="min-h-screen flex items-center justify-center bg-[#050505] px-4">
+      {/* Subtle grid background */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:64px_64px] pointer-events-none" />
+      {/* Glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-[#2dd4a0]/[0.03] blur-[120px] pointer-events-none" />
+
+      <div className="relative w-full max-w-[360px]">
+        {/* Logo area */}
         <div className="flex flex-col items-center mb-8">
-          <img src="/images/logo.jpeg" alt="ROLF OTP" width={56} height={56} className="rounded-2xl mb-4" style={{ boxShadow: '0 0 30px oklch(0.72 0.17 158 / 0.4)' }} />
-          <h1 className="text-xl font-bold text-white">ROLF OTP</h1>
-          <p className="text-sm text-[#666] mt-1">Admin Panel</p>
+          <div className="relative mb-5">
+            <div className="absolute inset-0 rounded-2xl bg-[#2dd4a0]/20 blur-xl" />
+            <img
+              src="/images/logo.jpeg"
+              alt="ROLF OTP"
+              width={60}
+              height={60}
+              className="relative rounded-2xl ring-1 ring-white/10"
+            />
+          </div>
+          <h1 className="text-[17px] font-bold text-white tracking-tight">ROLF OTP</h1>
+          <p className="text-[12px] text-white/30 mt-1 tracking-wide uppercase font-medium">Admin Panel</p>
         </div>
 
-        <div className="rounded-2xl border border-[#1e1e1e] bg-[#111] p-6">
-          <h2 className="text-lg font-semibold text-white mb-1">Sign In</h2>
-          <p className="text-sm text-[#555] mb-6">Enter your admin credentials to continue</p>
+        {/* Card */}
+        <div className="rounded-2xl bg-[#0d0d0d] border border-white/[0.07] p-6 shadow-[0_0_0_1px_rgba(0,0,0,0.5),0_24px_48px_-12px_rgba(0,0,0,0.9)]">
+          <h2 className="text-[15px] font-semibold text-white mb-0.5">Sign in</h2>
+          <p className="text-[12px] text-white/30 mb-6">Enter your credentials to access the panel</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-medium text-[#888] mb-1.5">Username</label>
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-medium text-white/40 uppercase tracking-wide">Username</label>
               <Input
                 value={username}
                 onChange={e => setUsername(e.target.value)}
                 placeholder="admin"
                 autoComplete="username"
-                className="bg-[#1a1a1a] border-[#2a2a2a] text-white placeholder:text-[#444] focus:border-[oklch(0.55_0.2_280)] h-11"
+                className="bg-[#111] border-white/[0.08] text-white placeholder:text-white/15 focus-visible:border-[#2dd4a0]/50 focus-visible:ring-0 h-10 text-[13px]"
               />
             </div>
-            <div>
-              <label className="block text-xs font-medium text-[#888] mb-1.5">Password</label>
+
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-medium text-white/40 uppercase tracking-wide">Password</label>
               <div className="relative">
                 <Input
                   type={showPassword ? 'text' : 'password'}
@@ -77,20 +84,21 @@ export default function AdminLoginPage() {
                   onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••"
                   autoComplete="current-password"
-                  className="bg-[#1a1a1a] border-[#2a2a2a] text-white placeholder:text-[#444] focus:border-[oklch(0.55_0.2_280)] h-11 pr-10"
+                  className="bg-[#111] border-white/[0.08] text-white placeholder:text-white/15 focus-visible:border-[#2dd4a0]/50 focus-visible:ring-0 h-10 text-[13px] pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(v => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#555] hover:text-[#888] transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/20 hover:text-white/50 transition-colors"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 </button>
               </div>
             </div>
 
             {error && (
-              <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+              <div className="flex items-center gap-2 p-3 rounded-lg bg-red-500/[0.07] border border-red-500/20 text-red-400 text-[12px]">
+                <div className="w-1 h-1 rounded-full bg-red-400 flex-shrink-0" />
                 {error}
               </div>
             )}
@@ -98,17 +106,16 @@ export default function AdminLoginPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-11 font-semibold text-white border-0"
-              style={{ background: 'linear-gradient(135deg, oklch(0.55 0.2 280) 0%, oklch(0.45 0.22 290) 100%)' }}
+              className="w-full h-10 text-[13px] font-semibold text-black bg-[#2dd4a0] hover:bg-[#25c090] border-0 mt-1 transition-colors"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
-                  <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="h-3.5 w-3.5 border-2 border-black/20 border-t-black rounded-full animate-spin" />
                   Signing in...
                 </span>
               ) : (
                 <span className="flex items-center gap-2">
-                  <Lock className="h-4 w-4" />
+                  <Lock className="h-3.5 w-3.5" />
                   Sign In
                 </span>
               )}
@@ -116,8 +123,8 @@ export default function AdminLoginPage() {
           </form>
         </div>
 
-        <p className="text-center text-xs text-[#333] mt-4">
-          Default: admin / admin123 (set ADMIN_PASSWORD env var to change)
+        <p className="text-center text-[10px] text-white/15 mt-5">
+          Secured admin access — ROLF OTP v1
         </p>
       </div>
     </div>
