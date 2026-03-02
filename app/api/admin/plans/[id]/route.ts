@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { getAdminSession } from '@/lib/admin-auth'
 import { sql } from '@/lib/db'
 
@@ -32,6 +33,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     `
 
     const rows = await sql`SELECT * FROM plan_prices WHERE id = ${parseInt(id)}`
+
+    // Invalidate cached payment & checkout pages immediately
+    revalidatePath('/payment')
+    revalidatePath('/checkout/[planId]', 'page')
+
     return NextResponse.json({ plan: rows[0] })
   } catch {
     return NextResponse.json({ error: 'Failed to update plan' }, { status: 500 })
