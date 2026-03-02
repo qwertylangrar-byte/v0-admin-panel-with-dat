@@ -1,3 +1,4 @@
+import { unstable_noStore as noStore } from 'next/cache'
 import { sql } from '@/lib/db'
 
 export interface PlanPrice {
@@ -11,8 +12,9 @@ export interface PlanPrice {
   is_active: boolean
 }
 
-/** Fetch all active plan prices from the DB (server-side only). */
+/** Fetch all active plan prices from the DB (server-side only). Always fresh, no caching. */
 export async function getPlans(): Promise<PlanPrice[]> {
+  noStore()
   try {
     const rows = await sql`
       SELECT id, plan_id, name, description, price, duration_days, category, is_active
