@@ -17,19 +17,21 @@ export async function POST(req: NextRequest) {
   const admin = await getAdminSession()
   if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   try {
-    const { code, discount_percent, max_uses, expires_at } = await req.json()
-    if (!code || !discount_percent) {
-      return NextResponse.json({ error: 'Code and discount are required' }, { status: 400 })
+    const { code, discount_percent, discount_type, discount_amount, max_uses, expires_at } = await req.json()
+    const type = discount_type ?? 'percent'
+    const amount = type === 'flat' ? Number(discount_amount ?? 0) : Number(discount_percent ?? 0)
+    if (!code || amount <= 0) {
+      return NextResponse.json({ error: 'Code and discount value are required' }, { status: 400 })
     }
     const existing = await sql`SELECT id FROM promo_codes WHERE UPPER(code) = ${code.toUpperCase()}`
     if (existing.length > 0) {
       return NextResponse.json({ error: 'Promo code already exists' }, { status: 400 })
     }
     await sql`
-      INSERT INTO promo_codes (code, discount_percent, max_uses, expires_at)
-      VALUES (${code.toUpperCase()}, ${discount_percent}, ${max_uses || null}, ${expires_at || null})
+      INSERT INTO promo_codes (code, discount_percent, discount_type, discount_amount, max_uses, expires_at)
+      VALUES (${code.toUpperCase()}, ${type === 'percent' ? amount : 0}, ${type}, ${type === 'flat' ? amount : 0}, ${max_uses || null}, ${expires_at || null})
     `
-    await sql`INSERT INTO activity_log (action, details) VALUES ('promo_created', ${JSON.stringify({ code: code.toUpperCase(), discount_percent, admin: admin.username })})`
+    await sql`INSERT INTO activity_log (action, details) VALUES ('promo_created', ${JSON.stringify({ code: code.toUpperCase(), discount_type: type, discount_amount: amount, admin: admin.username })})`
     return NextResponse.json({ success: true })
   } catch (e: unknown) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 })

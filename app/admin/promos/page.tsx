@@ -8,6 +8,8 @@ interface Promo {
   id: number
   code: string
   discount_percent: number
+  discount_type: 'percent' | 'flat'
+  discount_amount: number
   max_uses: number | null
   times_used: number
   is_active: boolean
@@ -20,6 +22,7 @@ export default function PromosPage() {
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [code, setCode] = useState('')
+  const [discountType, setDiscountType] = useState<'percent' | 'flat'>('percent')
   const [discount, setDiscount] = useState(10)
   const [maxUses, setMaxUses] = useState('')
   const [expiresAt, setExpiresAt] = useState('')
@@ -39,7 +42,8 @@ export default function PromosPage() {
 
   const handleCreate = async () => {
     if (!code.trim()) { setError('Enter a code'); return }
-    if (discount < 1 || discount > 100) { setError('Discount must be 1-100'); return }
+    if (discountType === 'percent' && (discount < 1 || discount > 100)) { setError('Discount must be 1-100%'); return }
+    if (discountType === 'flat' && discount < 1) { setError('Discount must be at least $1'); return }
     setSaving(true); setError('')
     const res = await fetch('/api/admin/promos', {
       method: 'POST',
@@ -47,7 +51,9 @@ export default function PromosPage() {
       credentials: 'include',
       body: JSON.stringify({
         code: code.trim(),
-        discount_percent: discount,
+        discount_type: discountType,
+        discount_percent: discountType === 'percent' ? discount : 0,
+        discount_amount: discountType === 'flat' ? discount : 0,
         max_uses: maxUses ? parseInt(maxUses) : null,
         expires_at: expiresAt || null,
       }),
@@ -141,14 +147,38 @@ export default function PromosPage() {
                 />
               </div>
               <div>
-                <label className="text-xs text-neutral-500 mb-1 block">Discount %</label>
+                <label className="text-xs text-neutral-500 mb-1 block">Discount Type</label>
+                <div className="flex gap-1 p-1 rounded-lg" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <button
+                    type="button"
+                    onClick={() => setDiscountType('percent')}
+                    className="flex-1 px-3 py-2 rounded-md text-xs font-semibold transition-all"
+                    style={discountType === 'percent' ? { background: '#2dd4a0', color: '#000' } : { color: '#a3a3a3' }}
+                  >
+                    % Percent
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDiscountType('flat')}
+                    className="flex-1 px-3 py-2 rounded-md text-xs font-semibold transition-all"
+                    style={discountType === 'flat' ? { background: '#2dd4a0', color: '#000' } : { color: '#a3a3a3' }}
+                  >
+                    $ Fixed
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label className="text-xs text-neutral-500 mb-1 block">
+                  {discountType === 'percent' ? 'Discount %' : 'Discount $'}
+                </label>
                 <input
                   type="number"
                   value={discount}
                   onChange={e => setDiscount(Number(e.target.value))}
                   min={1}
-                  max={100}
-                  className="w-full px-3 py-2.5 rounded-lg text-sm text-white outline-none"
+                  max={discountType === 'percent' ? 100 : 10000}
+                  placeholder={discountType === 'percent' ? 'e.g. 15' : 'e.g. 25'}
+                  className="w-full px-3 py-2.5 rounded-lg text-sm text-white placeholder:text-neutral-600 outline-none"
                   style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
                 />
               </div>
@@ -224,7 +254,7 @@ export default function PromosPage() {
                       )}
                     </div>
                     <div className="flex items-center gap-3 mt-0.5 text-[11px] text-neutral-500">
-                      <span>{p.discount_percent}% off</span>
+                      <span>{(p.discount_type ?? 'percent') === 'flat' ? `$${p.discount_amount} off` : `${p.discount_percent}% off`}</span>
                       <span>{p.times_used}{p.max_uses ? `/${p.max_uses}` : ''} used</span>
                       {p.expires_at && (
                         <span className="flex items-center gap-1">

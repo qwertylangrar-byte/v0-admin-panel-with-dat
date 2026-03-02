@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -66,10 +66,7 @@ const COINS = [
   },
 ]
 
-// Discount promo codes for checkout — value is a flat dollar amount off the total
-const PROMO_CODES: Record<string, { discount: number; type: 'flat' }> = {
-  ROLF: { discount: 5, type: 'flat' },
-}
+
 
 type Step = 'coin' | 'network' | 'details'
 type SelectedCoin = { id: string; name: string; symbol: string; address: string; network: string; color: string }
@@ -165,8 +162,9 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
   const [copied,       setCopied]       = useState(false)
   const [promo,        setPromo]        = useState('')
   const [promoApplied, setPromoApplied] = useState(false)
-  const [discount,     setDiscount]     = useState(0) // flat $ amount off
+  const [discount,     setDiscount]     = useState(0) // computed $ amount off
   const [promoError,   setPromoError]   = useState('')
+  const [promoLoading, setPromoLoading] = useState(false)
   const [email,        setEmail]        = useState('')
   const [mounted,      setMounted]      = useState(false)
 
@@ -229,15 +227,25 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
     setTimeout(() => setCopied(false), 2000)
   }
 
-  const handleApplyPromo = () => {
+  const handleApplyPromo = async () => {
     const code = promo.trim().toUpperCase()
     if (!code) { setPromoError('Enter a promo code'); return }
-    const found = PROMO_CODES[code]
-    if (found) {
-      setDiscount(found.discount); setPromoApplied(true); setPromoError('')
-    } else {
-      setPromoError('Invalid promo code'); setPromoApplied(false); setDiscount(0)
-    }
+    setPromoLoading(true); setPromoError('')
+    try {
+      const res = await fetch('/api/promo/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      })
+      const data = await res.json()
+      if (!res.ok) { setPromoError(data.error ?? 'Invalid promo code'); setPromoApplied(false); setDiscount(0); return }
+      const off = data.discount_type === 'flat'
+        ? data.discount_amount
+        : Math.round(plan.price * data.discount_amount / 100 * 100) / 100
+      setDiscount(off); setPromoApplied(true); setPromoError('')
+    } catch {
+      setPromoError('Failed to validate promo code')
+    } finally { setPromoLoading(false) }
   }
 
   return (
