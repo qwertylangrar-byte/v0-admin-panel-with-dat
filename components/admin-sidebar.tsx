@@ -14,6 +14,8 @@ import {
   LogOut,
   BarChart3,
   ChevronRight,
+  Tag,
+  Megaphone,
 } from 'lucide-react'
 
 const NAV_GROUPS = [
@@ -30,6 +32,8 @@ const NAV_GROUPS = [
       { icon: Users,      label: 'Users',    href: '/admin/users' },
       { icon: Key,        label: 'Keys',     href: '/admin/keys' },
       { icon: DollarSign, label: 'Plans',    href: '/admin/plans' },
+      { icon: Tag,        label: 'Promo Codes', href: '/admin/promos' },
+      { icon: Megaphone,  label: 'Announcements', href: '/admin/announcements' },
       { icon: BarChart3,  label: 'Database', href: '/admin/database' },
     ],
   },
