@@ -32,10 +32,7 @@ const COINS = [
 ]
 
 const VALID_PROMO_CODES: Record<string, number> = {
-  ROLF10: 10,
-  ROLF20: 20,
-  CRYPTO15: 15,
-  VIP30: 30,
+  ROLF: 10,
 }
 
 const PLAN_INFO: Record<string, { description: string; perks: string[] }> = {

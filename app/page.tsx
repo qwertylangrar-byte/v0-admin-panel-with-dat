@@ -410,7 +410,7 @@ function BentoGrid() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-60 bg-primary" />
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
             </span>
-            <span className="text-[9px] font-black text-primary tabular-nums">{requestCount.toLocaleString()} req</span>
+            <span className="text-[9px] font-black text-primary tabular-nums">{requestCount.toLocaleString('en-US')} req</span>
           </div>
         </div>
 
