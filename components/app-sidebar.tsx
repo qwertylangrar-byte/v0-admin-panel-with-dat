@@ -73,7 +73,7 @@ export function AppSidebar({ user }: { user: AuthUser | null }) {
           style={{ borderBottomColor: 'oklch(0.19 0.006 240 / 0.60)' }}
         >
           <Link href="/" className="flex items-center gap-3">
-            <img src="/images/logo.jpeg" alt="ROLF OTP" width={52} height={52} className="rounded-2xl" />
+            <img src="/images/logo.jpeg" alt="ROLF OTP" width={52} height={52} loading="eager" fetchPriority="high" className="rounded-2xl" />
             <span className="text-lg font-bold tracking-tight">
               ROLF{' '}
               <span style={{
@@ -217,7 +217,7 @@ export function AppSidebar({ user }: { user: AuthUser | null }) {
             <div className="px-5 pb-2">
               {/* Logo + user info header */}
               <div className="flex items-center gap-4 px-3 py-4 mb-3 rounded-2xl border border-border/40 bg-muted/20">
-                <img src="/images/logo.jpeg" alt="ROLF OTP" width={56} height={56} className="rounded-2xl flex-shrink-0" />
+                <img src="/images/logo.jpeg" alt="ROLF OTP" width={56} height={56} loading="eager" className="rounded-2xl flex-shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-base font-bold tracking-tight">
                     ROLF{' '}
