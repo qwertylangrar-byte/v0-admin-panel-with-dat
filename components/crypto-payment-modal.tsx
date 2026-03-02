@@ -31,10 +31,6 @@ const COINS = [
   { id: 'bnb', name: 'BNB',       symbol: 'BNB',  address: 'bnb1grpf0955h0ykzq3ar5nmum7y6gdfl6lxfn46h2',  network: 'BEP-20',          color: '#F3BA2F' },
 ]
 
-const VALID_PROMO_CODES: Record<string, number> = {
-  ROLF: 10,
-}
-
 const PLAN_INFO: Record<string, { description: string; perks: string[] }> = {
   starter: {
     description: 'Perfect for getting started with AI-powered tools.',
@@ -62,8 +58,9 @@ export function CryptoPaymentModal({ open, onOpenChange, plan }: CryptoPaymentMo
   const [copied, setCopied] = useState(false)
   const [promoCode, setPromoCode] = useState('')
   const [promoApplied, setPromoApplied] = useState(false)
-  const [promoDiscount, setPromoDiscount] = useState(0)
+  const [promoDiscount, setPromoDiscount] = useState(0) // computed $ amount off
   const [promoError, setPromoError] = useState('')
+  const [promoLoading, setPromoLoading] = useState(false)
   const [email, setEmail] = useState('')
 
   const handleCoinSelect = (coin: typeof COINS[0]) => {
@@ -78,18 +75,25 @@ export function CryptoPaymentModal({ open, onOpenChange, plan }: CryptoPaymentMo
     setTimeout(() => setCopied(false), 2000)
   }
 
-  const handleApplyPromo = () => {
+  const handleApplyPromo = async () => {
     const code = promoCode.trim().toUpperCase()
     if (!code) { setPromoError('Enter a promo code'); return }
-    if (VALID_PROMO_CODES[code]) {
-      setPromoDiscount(VALID_PROMO_CODES[code])
-      setPromoApplied(true)
-      setPromoError('')
-    } else {
-      setPromoError('Invalid promo code')
-      setPromoApplied(false)
-      setPromoDiscount(0)
-    }
+    setPromoLoading(true); setPromoError('')
+    try {
+      const res = await fetch('/api/promo/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      })
+      const data = await res.json()
+      if (!res.ok) { setPromoError(data.error ?? 'Invalid promo code'); setPromoApplied(false); setPromoDiscount(0); return }
+      const off = data.discount_type === 'flat'
+        ? data.discount_amount
+        : Math.round(basePrice * data.discount_amount / 100 * 100) / 100
+      setPromoDiscount(off); setPromoApplied(true); setPromoError('')
+    } catch {
+      setPromoError('Failed to validate promo code')
+    } finally { setPromoLoading(false) }
   }
 
   const handleClose = (val: boolean) => {
@@ -110,7 +114,7 @@ export function CryptoPaymentModal({ open, onOpenChange, plan }: CryptoPaymentMo
 
   const basePrice = plan?.price ?? 0
   const finalPrice = promoApplied
-    ? (basePrice * (1 - promoDiscount / 100)).toFixed(2)
+    ? Math.max(0, basePrice - promoDiscount).toFixed(2)
     : basePrice.toFixed(2)
 
   const planInfo = plan ? (PLAN_INFO[plan.id] ?? PLAN_INFO['pro']) : null
@@ -235,8 +239,9 @@ export function CryptoPaymentModal({ open, onOpenChange, plan }: CryptoPaymentMo
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={handleApplyPromo}
-                      disabled={promoApplied}
+  onClick={handleApplyPromo}
+  disabled={promoApplied || promoLoading}
+
                       className={cn('h-9 px-4 text-xs font-semibold flex-shrink-0', promoApplied && 'border-green-500/60 text-green-600')}
                     >
                       {promoApplied ? <Check className="h-3.5 w-3.5" /> : 'Apply'}
@@ -341,7 +346,7 @@ export function CryptoPaymentModal({ open, onOpenChange, plan }: CryptoPaymentMo
                         onChange={(e) => { setPromoCode(e.target.value); setPromoError('') }}
                         className={cn('flex-1 h-9 text-sm', promoError && 'border-destructive/60')}
                       />
-                      <Button size="sm" variant="outline" onClick={handleApplyPromo} className="h-9 px-4 text-xs font-semibold flex-shrink-0">
+                      <Button size="sm" variant="outline" onClick={handleApplyPromo} disabled={promoApplied || promoLoading} className="h-9 px-4 text-xs font-semibold flex-shrink-0">
                         Apply
                       </Button>
                     </div>
