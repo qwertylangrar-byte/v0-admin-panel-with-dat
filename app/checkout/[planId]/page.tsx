@@ -68,10 +68,7 @@ const COINS = [
 
 // Discount promo codes for checkout — value is a flat dollar amount off the total
 const PROMO_CODES: Record<string, { discount: number; type: 'flat' }> = {
-  ROLF:     { discount: 5,  type: 'flat' },
-  ROLF10:   { discount: 10, type: 'flat' },
-  CRYPTO15: { discount: 15, type: 'flat' },
-  VIP30:    { discount: 30, type: 'flat' },
+  ROLF: { discount: 5, type: 'flat' },
 }
 
 type Step = 'coin' | 'network' | 'details'
