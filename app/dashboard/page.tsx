@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { SERVICES } from '@/lib/services'
 import { refreshSession, type AuthUser } from '@/lib/auth-store'
 import { SidebarLayout } from '@/components/app-sidebar'
+import { AnnouncementBanner } from '@/components/announcement-banner'
 import {
   UserCircle,
   CreditCard,
@@ -306,9 +307,10 @@ function NoSubView({ user, memberSince, quickPlans, features, faq }: {
       <div className="fixed top-[40%] right-[5%] w-[260px] h-[260px] rounded-full pointer-events-none" style={{ background: 'oklch(0.78 0.18 78 / 0.03)', filter: 'blur(80px)' }} />
 
       <SidebarLayout user={user}>
-        <main className="relative z-10 px-4 sm:px-6 max-w-6xl mx-auto pt-6 lg:pt-10 pb-24 lg:pb-16 space-y-4">
-
-          {/* ── HERO ── */}
+  <main className="relative z-10 px-4 sm:px-6 max-w-6xl mx-auto pt-6 lg:pt-10 pb-24 lg:pb-16 space-y-4">
+  <AnnouncementBanner />
+  
+  {/* ── HERO ── */}
           <div className={cn(
             'relative rounded-2xl border border-border/60 bg-card/50 backdrop-blur-sm overflow-hidden transition-all duration-700',
             heroVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
@@ -572,9 +574,10 @@ export default function DashboardPage() {
       <div className="fixed top-[-200px] right-[-80px] w-[550px] h-[550px] rounded-full bg-primary/4 blur-[120px] pointer-events-none" />
 
       <SidebarLayout user={user}>
-        <main className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 py-6 pt-6 lg:pt-10 pb-24 lg:pb-10 space-y-5">
+  <main className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 py-6 pt-6 lg:pt-10 pb-24 lg:pb-10 space-y-5">
+  <AnnouncementBanner />
 
-          {/* ── Top bar ── */}
+  {/* ── Top bar ── */}
           <div className={cn(
             'flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 transition-all duration-700',
             heroVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'

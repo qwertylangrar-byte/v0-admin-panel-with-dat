@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAdminSession } from '@/lib/admin-auth'
 import { sql } from '@/lib/db'
+import bcrypt from 'bcryptjs'
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const admin = await getAdminSession()
@@ -59,6 +60,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       await sql`UPDATE users SET partnership_type = NULL, partnership_expires_at = NULL, updated_at = NOW() WHERE id = ${userId}`
     } else if (action === 'toggle_active') {
       await sql`UPDATE users SET is_active = ${Boolean(value)}, updated_at = NOW() WHERE id = ${userId}`
+    } else if (action === 'reset_password') {
+      const { newPassword } = body
+      if (!newPassword || newPassword.length < 6) return NextResponse.json({ error: 'Password must be at least 6 characters' }, { status: 400 })
+      const hashed = await bcrypt.hash(newPassword, 12)
+      await sql`UPDATE users SET password = ${hashed}, updated_at = NOW() WHERE id = ${userId}`
+    } else if (action === 'delete_user') {
+      await sql`DELETE FROM sessions WHERE user_id = ${userId}`
+      await sql`DELETE FROM users WHERE id = ${userId}`
+      await sql`INSERT INTO activity_log (actor_type, actor_id, action, details) VALUES ('admin', ${admin.id}, 'delete_user', ${JSON.stringify({ userId })})`
+      return NextResponse.json({ deleted: true })
     } else {
       return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
     }
