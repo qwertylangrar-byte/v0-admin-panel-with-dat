@@ -1,11 +1,12 @@
 'use client'
 
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { ArrowLeft, MessageCircle, Send, Clock, Shield, Zap } from 'lucide-react'
 
 const TELEGRAM_URL = 'https://t.me/ROLF_OTP_ADMIN'
 
 export default function SupportPage() {
+  const router = useRouter()
   return (
     <div className="min-h-dvh bg-background flex flex-col font-sans">
       {/* Subtle dot grid background */}
@@ -21,13 +22,13 @@ export default function SupportPage() {
         <div className="w-full max-w-md">
 
           {/* Back link */}
-          <Link
-            href="/"
+          <button
+            onClick={() => router.back()}
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-10 tap-target -ml-1"
           >
             <ArrowLeft className="h-4 w-4" />
             Back
-          </Link>
+          </button>
 
           {/* Card */}
           <div

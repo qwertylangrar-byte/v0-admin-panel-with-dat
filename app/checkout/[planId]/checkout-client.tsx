@@ -166,6 +166,7 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
   const [promoError,   setPromoError]   = useState('')
   const [promoLoading, setPromoLoading] = useState(false)
   const [email,        setEmail]        = useState('')
+  const [emailError,   setEmailError]   = useState('')
   const [mounted,      setMounted]      = useState(false)
 
   useEffect(() => { setTimeout(() => setMounted(true), 60) }, [])
@@ -209,7 +210,15 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
     return amount.toFixed(4)
   }
 
+  const validateEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+
   const handleSelectCoin = (c: typeof COINS[0]) => {
+    if (!email.trim() || !validateEmail(email)) {
+      setEmailError('Please enter a valid email address before proceeding')
+      document.getElementById('checkout-email')?.focus()
+      return
+    }
+    setEmailError('')
     if (c.networks) { setPendingCoin(c); setStep('network') }
     else { setCoin({ id: c.id, name: c.name, symbol: c.symbol, address: c.address, network: c.network, color: c.color }); setStep('details') }
   }
@@ -259,6 +268,15 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
       <SidebarLayout user={currentUser}>
         {/* Extra bottom padding on mobile so QR and payment details clear the bottom nav */}
         <main className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:py-12 pt-6 lg:pt-12 pb-32 lg:pb-12">
+
+          {/* Back button */}
+          <button
+            onClick={() => window.history.back()}
+            className={cn('inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-all mb-6 group', mounted ? 'opacity-100' : 'opacity-0')}
+          >
+            <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" />
+            Back
+          </button>
 
           {/* Page title */}
           <div className={cn('mb-6 sm:mb-10 text-center transition-all duration-700', mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4')}>
@@ -403,6 +421,31 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
                       </p>
                     </div>
 
+                    {/* Email (required, before coins) */}
+                    <div className="p-4 rounded-xl border" style={{ borderColor: emailError ? 'oklch(0.65 0.25 25 / 0.50)' : 'oklch(0.22 0.007 240 / 0.50)', background: emailError ? 'oklch(0.65 0.25 25 / 0.05)' : 'oklch(0.115 0.005 240)' }}>
+                      <Label className="flex items-center gap-2 text-sm font-black mb-2.5">
+                        <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'oklch(0.65 0.18 248 / 0.12)', border: '1px solid oklch(0.65 0.18 248 / 0.30)' }}>
+                          <Mail className="h-3 w-3" style={{ color: 'oklch(0.68 0.18 248)' }} />
+                        </div>
+                        Email address
+                        <span className="text-destructive">*</span>
+                      </Label>
+                      <Input
+                        id="checkout-email"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        placeholder="you@example.com"
+                        value={email}
+                        onChange={(e) => { setEmail(e.target.value); setEmailError('') }}
+                        className={cn('bg-secondary border-border focus:border-primary h-12 text-base', emailError && 'border-destructive/60')}
+                      />
+                      {emailError
+                        ? <p className="text-xs text-destructive mt-1.5">{emailError}</p>
+                        : <p className="text-xs text-muted-foreground mt-1.5">Required. Your receipt will be sent to this email.</p>
+                      }
+                    </div>
+
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       {COINS.map((c, i) => {
                         const cryptoAmt = getCryptoAmount(c.id)
@@ -486,17 +529,7 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
                       {promoError && <p className="text-xs text-destructive mt-1.5">{promoError}</p>}
                     </div>
 
-                    {/* Email */}
-                    <div>
-                      <Label className="flex items-center gap-2 text-sm font-black mb-2.5">
-                        <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'oklch(0.65 0.18 248 / 0.12)', border: '1px solid oklch(0.65 0.18 248 / 0.30)' }}>
-                          <Mail className="h-3 w-3" style={{ color: 'oklch(0.68 0.18 248)' }} />
-                        </div>
-                        Email address
-                      </Label>
-                      <Input type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="bg-secondary border-border focus:border-primary h-12 text-base" />
-                      <p className="text-xs text-muted-foreground mt-1.5">Your email will not be used for any purposes.</p>
-                    </div>
+
                   </div>
                 </div>
               )}
@@ -701,15 +734,7 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
                       </div>
                     )}
 
-                    {/* Email */}
-                    <div className="pt-4 border-t" style={{ borderColor: 'oklch(0.22 0.007 240 / 0.50)' }}>
-                      <Label className="flex items-center gap-2 text-sm font-black mb-2.5">
-                        <Mail className="h-3.5 w-3.5" style={{ color: 'oklch(0.68 0.18 248)' }} />
-                        Email address
-                      </Label>
-                      <Input type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="bg-secondary border-border focus:border-primary" />
-                      <p className="text-xs text-muted-foreground mt-1.5">Your email will not be used for any purposes.</p>
-                    </div>
+
                   </div>
                 </div>
               )}
