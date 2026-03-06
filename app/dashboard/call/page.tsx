@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { SidebarLayout } from '@/components/app-sidebar'
 import { refreshSession } from '@/lib/auth-store'
-import { AuthUser } from '@/lib/server-auth'
+import { type AuthUser } from '@/lib/auth-store'
 import { cn } from '@/lib/utils'
 import {
   Phone, PhoneOff, PhoneCall, PhoneMissed, Mic, MicOff, Volume2, VolumeX,
