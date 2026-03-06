@@ -27,6 +27,9 @@ import {
   Star,
   Activity,
   CheckCircle2,
+  Phone,
+  Wand2,
+  Loader2,
 } from 'lucide-react'
 
 /* ─── Particle Background ─── */
@@ -507,6 +510,93 @@ function NoSubView({ user, memberSince, quickPlans, features, faq }: {
   )
 }
 
+/* ─── Call History Widget ─── */
+function CallHistoryWidget() {
+  const router = useRouter()
+  const [calls, setCalls]       = useState<{ id: number; phone_number: string; voice_effect: string; duration_seconds: number; status: string; created_at: string }[]>([])
+  const [loading, setLoading]   = useState(true)
+
+  useEffect(() => {
+    fetch('/api/calls', { credentials: 'include' })
+      .then(r => r.ok ? r.json() : { calls: [] })
+      .then(d => setCalls((d.calls ?? []).slice(0, 3)))
+      .finally(() => setLoading(false))
+  }, [])
+
+  const VOICE_LABELS: Record<string, string> = { none: 'Original', deep: 'Deep', high: 'High Pitch', robot: 'Robot', echo: 'Echo', whisper: 'Whisper' }
+
+  const fmt = (sec: number) => {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0')
+    const s = (sec % 60).toString().padStart(2, '0')
+    return `${m}:${s}`
+  }
+
+  return (
+    <div className="rounded-xl border border-border bg-card overflow-hidden">
+      <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
+        <div className="flex items-center gap-2">
+          <Phone className="h-4 w-4 text-primary" />
+          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Recent Calls</p>
+        </div>
+        <button onClick={() => router.push('/dashboard/call')} className="flex items-center gap-1 text-[10px] font-bold text-primary hover:underline">
+          Make a call <ChevronRight className="h-3 w-3" />
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center py-8">
+          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+        </div>
+      ) : calls.length === 0 ? (
+        <div className="flex items-center justify-between px-5 py-5 gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-primary/8 border border-primary/15 flex items-center justify-center flex-shrink-0">
+              <PhoneCall className="h-4 w-4 text-primary" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-foreground">No calls yet</p>
+              <p className="text-xs text-muted-foreground">Start your first spoofed call with voice changing</p>
+            </div>
+          </div>
+          <button onClick={() => router.push('/dashboard/call')}
+            className="flex-shrink-0 h-9 px-4 rounded-xl text-xs font-black transition-all hover:opacity-90"
+            style={{ background: 'oklch(0.72 0.17 158)', color: '#000' }}>
+            Call Now
+          </button>
+        </div>
+      ) : (
+        <div className="divide-y divide-border">
+          {calls.map(call => (
+            <div key={call.id} className="flex items-center gap-3 px-5 py-3 hover:bg-muted/20 transition-colors">
+              <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0', call.status === 'completed' ? 'bg-emerald-500/10' : 'bg-red-500/10')}>
+                <Phone className={cn('h-3.5 w-3.5', call.status === 'completed' ? 'text-emerald-400' : 'text-red-400')} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold font-mono truncate">{call.phone_number}</p>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="text-xs text-muted-foreground">{new Date(call.created_at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                  {call.voice_effect !== 'none' && (
+                    <span className="text-[10px] text-primary/70 font-semibold flex items-center gap-0.5">
+                      <Wand2 className="h-2.5 w-2.5" />
+                      {VOICE_LABELS[call.voice_effect] ?? call.voice_effect}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <span className="text-xs font-mono text-muted-foreground flex-shrink-0">{fmt(call.duration_seconds)}</span>
+            </div>
+          ))}
+          <div className="px-5 py-3 bg-muted/10">
+            <button onClick={() => router.push('/dashboard/call')} className="text-xs font-bold text-primary hover:underline flex items-center gap-1">
+              View full history <ChevronRight className="h-3 w-3" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 /* ═══════════════════════════════════════════════
    MAIN PAGE
    ═══════════════════════════════════════════════ */
@@ -613,6 +703,9 @@ export default function DashboardPage() {
             <StatCard label="Services" value={String(SERVICES.filter(s => s.enabled).length)} sub="Available now" delay={120} />
             <StatCard label="Member Since" value={memberSinceSubscribed} sub="Account created" delay={180} />
           </div>
+
+          {/* ── Call history quick widget ── */}
+          <CallHistoryWidget />
 
           {/* ── Section label ── */}
           <div className={cn('flex items-center justify-between transition-all duration-600', heroVisible ? 'opacity-100' : 'opacity-0')} style={{ transitionDelay: '350ms' }}>
