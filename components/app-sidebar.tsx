@@ -17,12 +17,10 @@ import {
   X,
   MoreHorizontal,
   MessageCircle,
-  PhoneCall,
 } from 'lucide-react'
 
 const NAV_ITEMS = [
   { icon: LayoutDashboard, label: 'Dashboard', href: '/dashboard' },
-  { icon: PhoneCall,        label: 'Call',      href: '/dashboard/call' },
   { icon: Handshake,       label: 'Partners',  href: '/dashboard/partner' },
   { icon: CreditCard,      label: 'Plans',     href: '/payment' },
   { icon: User,            label: 'Account',   href: '/account' },
@@ -33,8 +31,8 @@ const NAV_ITEMS = [
 
 const BOTTOM_NAV = [
   { icon: LayoutDashboard, label: 'Dashboard', href: '/dashboard' },
-  { icon: PhoneCall,        label: 'Call',      href: '/dashboard/call' },
   { icon: CreditCard,      label: 'Plans',     href: '/payment' },
+  { icon: MessageCircle,   label: 'Support',   href: '/support' },
   { icon: User,            label: 'Account',   href: '/account' },
 ]
 
