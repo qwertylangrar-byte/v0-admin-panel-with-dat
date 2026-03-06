@@ -106,10 +106,13 @@ export default function CallPage() {
   const [history, setHistory]         = useState<CallRecord[]>([])
   const [histLoading, setHistLoading] = useState(true)
   const [activeTab, setActiveTab]     = useState<'dialer' | 'history'>('dialer')
+  const [activeField, setActiveField] = useState<'number' | 'callerid'>('number')
   const [mounted, setMounted]         = useState(false)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const startRef = useRef(0)
   const countryRef = useRef<HTMLDivElement>(null)
+  const numberInputRef = useRef<HTMLInputElement>(null)
+  const callerIdInputRef = useRef<HTMLInputElement>(null)
 
   const fullPhone   = `${country.dial}${localNumber}`
   const fullCallerId = callerIdLocal ? `${callerIdCountry.dial}${callerIdLocal}` : ''
@@ -154,8 +157,20 @@ export default function CallPage() {
     return () => { if (timerRef.current) clearInterval(timerRef.current) }
   }, [callStatus])
 
-  const pressKey   = (k: string) => { if (localNumber.length < 14) setLocalNumber(p => p + k) }
-  const deleteLast = () => setLocalNumber(p => p.slice(0, -1))
+  const pressKey = (k: string) => {
+    if (activeField === 'callerid') {
+      setCallerIdLocal(p => p.length < 14 ? p + k : p)
+    } else {
+      setLocalNumber(p => p.length < 14 ? p + k : p)
+    }
+  }
+  const deleteLast = () => {
+    if (activeField === 'callerid') {
+      setCallerIdLocal(p => p.slice(0, -1))
+    } else {
+      setLocalNumber(p => p.slice(0, -1))
+    }
+  }
 
   const handleCall = async () => {
     if (!localNumber.trim()) return
@@ -314,7 +329,7 @@ export default function CallPage() {
                       <div className="p-5 flex flex-col gap-5">
 
                         {/* Number display */}
-                        <div className="relative flex items-center justify-center gap-2 min-h-[64px] px-4 rounded-xl" style={{ background: 'oklch(0.07 0.004 240)', border: '1px solid oklch(0.20 0.007 240 / 0.50)' }}>
+                        <div className="relative flex items-center justify-center gap-2 min-h-[64px] px-4 rounded-xl" style={{ background: 'oklch(0.07 0.004 240)', border: `1px solid ${activeField === 'number' ? 'oklch(0.72 0.17 158 / 0.50)' : 'oklch(0.20 0.007 240 / 0.50)'}`, transition: 'border-color 0.15s' }}>
                           <div ref={countryRef} className="relative flex-shrink-0">
                             <button
                               onClick={() => { setCountryOpen(o => !o); setCountrySearch('') }}
@@ -358,9 +373,16 @@ export default function CallPage() {
                             )}
                           </div>
 
-                          <p className={cn('flex-1 text-2xl font-black tracking-widest font-mono text-center', localNumber ? 'text-foreground' : 'text-muted-foreground/25')}>
-                            {localNumber || '— — —'}
-                          </p>
+                          <input
+                            ref={numberInputRef}
+                            type="tel"
+                            inputMode="numeric"
+                            placeholder="— — —"
+                            value={localNumber}
+                            onChange={e => setLocalNumber(e.target.value.replace(/[^\d*#+]/g, '').slice(0, 14))}
+                            onFocus={() => setActiveField('number')}
+                            className="flex-1 text-2xl font-black tracking-widest font-mono text-center bg-transparent outline-none placeholder:text-muted-foreground/25 text-foreground min-w-0"
+                          />
                           {localNumber && (
                             <button onClick={deleteLast} className="flex-shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/5 transition-all">
                               <Delete className="h-4 w-4" />
@@ -380,6 +402,24 @@ export default function CallPage() {
                           ))}
                         </div>
 
+                        {/* Active field indicator */}
+                        <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'oklch(0.13 0.005 240)', border: '1px solid oklch(0.22 0.007 240 / 0.40)' }}>
+                          <button
+                            onClick={() => { setActiveField('number'); numberInputRef.current?.focus() }}
+                            className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[10px] font-black uppercase tracking-widest transition-all"
+                            style={activeField === 'number' ? { background: 'oklch(0.72 0.17 158)', color: '#000' } : { color: '#737373' }}
+                          >
+                            <Phone className="h-3 w-3" /> Number
+                          </button>
+                          <button
+                            onClick={() => { setActiveField('callerid'); callerIdInputRef.current?.focus() }}
+                            className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[10px] font-black uppercase tracking-widest transition-all"
+                            style={activeField === 'callerid' ? { background: 'oklch(0.68 0.18 248)', color: '#fff' } : { color: '#737373' }}
+                          >
+                            <User className="h-3 w-3" /> Caller ID
+                          </button>
+                        </div>
+
                         {/* Caller ID spoof */}
                         <div>
                           <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest block mb-2">
@@ -390,7 +430,7 @@ export default function CallPage() {
                               <button
                                 onClick={() => { setCallerIdOpen(o => !o) }}
                                 className="flex items-center gap-1.5 h-11 px-2.5 rounded-lg text-sm font-bold transition-all hover:bg-white/5 flex-shrink-0"
-                                style={{ border: '1px solid oklch(0.22 0.007 240 / 0.50)', background: 'oklch(0.13 0.005 240)' }}
+                                style={{ border: `1px solid ${activeField === 'callerid' ? 'oklch(0.68 0.18 248 / 0.50)' : 'oklch(0.22 0.007 240 / 0.50)'}`, background: 'oklch(0.13 0.005 240)' }}
                               >
                                 <span className="text-base leading-none">{callerIdCountry.flag}</span>
                                 <span className="font-mono text-muted-foreground text-xs">{callerIdCountry.dial}</span>
@@ -413,12 +453,15 @@ export default function CallPage() {
                               )}
                             </div>
                             <input
+                              ref={callerIdInputRef}
                               type="tel"
+                              inputMode="numeric"
                               placeholder="555 000 0000"
                               value={callerIdLocal}
-                              onChange={e => setCallerIdLocal(e.target.value)}
-                              className="flex-1 px-4 py-2.5 rounded-lg text-sm font-mono text-foreground placeholder:text-muted-foreground/30 outline-none transition-all focus:ring-1 focus:ring-primary/30"
-                              style={{ background: 'oklch(0.13 0.005 240)', border: '1px solid oklch(0.22 0.007 240 / 0.50)' }}
+                              onChange={e => setCallerIdLocal(e.target.value.replace(/[^\d*#+]/g, '').slice(0, 14))}
+                              onFocus={() => setActiveField('callerid')}
+                              className="flex-1 px-4 py-2.5 rounded-lg text-sm font-mono text-foreground placeholder:text-muted-foreground/30 outline-none transition-all"
+                              style={{ background: 'oklch(0.13 0.005 240)', border: `1px solid ${activeField === 'callerid' ? 'oklch(0.68 0.18 248 / 0.50)' : 'oklch(0.22 0.007 240 / 0.50)'}` }}
                             />
                           </div>
                         </div>
