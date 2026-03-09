@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, MessageCircle, Send, Clock, Shield, Zap } from 'lucide-react'
 
-const TELEGRAM_URL = 'https://t.me/ROLF_OTP_ADMIN'
+const TELEGRAM_URL = 'https://t.me/OtpDirector'
 
 export default function SupportPage() {
   const router = useRouter()
