@@ -760,6 +760,7 @@ export default function CallPage() {
                   )}
                 </>
               )}
+          </div>
         </main>
       </SidebarLayout>
     </div>
