@@ -713,54 +713,6 @@ export default function CallPage() {
                 </>
               )}
           </div>
-                      {histLoading ? (
-                        <div className="flex items-center justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
-                      ) : history.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center py-16 gap-4">
-                          <div className="w-16 h-16 rounded-2xl flex items-center justify-center" style={{ background: 'oklch(0.72 0.17 158 / 0.06)', border: '1px solid oklch(0.72 0.17 158 / 0.12)' }}>
-                            <PhoneCall className="h-7 w-7 text-primary opacity-40" />
-                          </div>
-                          <div className="text-center">
-                            <p className="text-sm font-bold">No calls yet</p>
-                            <p className="text-xs text-muted-foreground mt-1">Your history will appear here</p>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="divide-y" style={{ borderColor: 'oklch(0.18 0.006 240)' }}>
-                          {history.map(call => (
-                            <div key={call.id} className="flex items-center gap-4 px-5 py-4 hover:bg-white/[0.015] transition-colors group">
-                              <div className={cn('w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0', call.status === 'completed' ? 'bg-emerald-500/10' : 'bg-red-500/10')}>
-                                {call.status === 'completed'
-                                  ? <Phone className="h-4 w-4 text-emerald-400" />
-                                  : <PhoneMissed className="h-4 w-4 text-red-400" />}
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-bold font-mono truncate">{call.phone_number}</p>
-                                <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                                  <span className="text-xs text-muted-foreground">{formatRelative(call.created_at)}</span>
-                                  {call.caller_id && <span className="text-[10px] text-muted-foreground/60 font-mono">→ {call.caller_id}</span>}
-                                  {call.voice_effect !== 'none' && (
-                                    <span className="text-[10px] font-bold flex items-center gap-0.5"
-                                      style={{ color: VOICE_EFFECTS.find(v => v.id === call.voice_effect)?.color }}>
-                                      <Wand2 className="h-2.5 w-2.5" />
-                                      {VOICE_EFFECTS.find(v => v.id === call.voice_effect)?.label}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                              <div className="text-right flex-shrink-0">
-                                <p className="text-xs font-mono font-bold text-muted-foreground">{formatDuration(call.duration_seconds)}</p>
-                                {call.otp_captured && <p className="text-[10px] font-black text-primary mt-0.5">{call.otp_captured}</p>}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
-          </div>
         </main>
       </SidebarLayout>
     </div>
