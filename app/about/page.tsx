@@ -262,14 +262,14 @@ export default function AboutPage() {
                   </div>
 
                   <a
-                    href="https://t.me/ROLF_OTP_ADMIN"
+                    href="https://t.me/OtpDirector"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="shrink-0 group inline-flex items-center justify-center gap-3 bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm uppercase tracking-widest px-8 py-4 transition-all duration-200 hover:scale-105 w-full md:w-auto"
                     style={{ boxShadow: '0 0 32px oklch(0.68 0.07 152 / 0.4)' }}
                   >
                     <MessageSquare className="h-4 w-4" />
-                    @ROLF_OTP_ADMIN
+                    @OtpDirector
                     <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-200" />
                   </a>
                 </div>

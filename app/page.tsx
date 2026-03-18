@@ -892,7 +892,7 @@ export default function HomePage() {
             <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
             <Link href="/payment" className="hover:text-foreground transition-colors">Pricing</Link>
             <Link href="/about" className="hover:text-foreground transition-colors">About</Link>
-            <a href="https://t.me/ROLF_OTP_ADMIN" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Telegram</a>
+            <a href="https://t.me/OtpDirector" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Telegram</a>
           </nav>
           <p className="text-[11px] text-muted-foreground/50">&copy; 2026 ROLF OTP. All rights reserved.</p>
         </div>
