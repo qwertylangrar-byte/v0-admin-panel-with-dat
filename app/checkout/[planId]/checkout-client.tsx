@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -11,6 +11,7 @@ import { useUser } from '@/hooks/use-user'
 import {
   ArrowLeft, Check, Copy, Tag, Mail, ShieldCheck,
   Zap, Clock, Crown, Star, ChevronRight, Sparkles,
+  Loader2, RefreshCw, AlertTriangle,
 } from 'lucide-react'
 
 /* ─── Data ─────────────────────────────────────────────────── */
@@ -169,6 +170,16 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
   const [emailError,   setEmailError]   = useState('')
   const [mounted,      setMounted]      = useState(false)
 
+  // Payment tracking
+  const [orderId,         setOrderId]         = useState<string | null>(null)
+  const [payAddress,      setPayAddress]       = useState<string | null>(null)
+  const [payStatus,       setPayStatus]        = useState<'WAIT' | 'PARTIAL' | 'PAID' | 'EXPIRED' | null>(null)
+  const [paymentCount,    setPaymentCount]     = useState(0)
+  const [payLoading,      setPayLoading]       = useState(false)
+  const [payError,        setPayError]         = useState('')
+  const [originalAddress, setOriginalAddress]  = useState<string | null>(null)
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
   useEffect(() => { setTimeout(() => setMounted(true), 60) }, [])
 
   const finalPrice = promoApplied
@@ -212,6 +223,65 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
 
   const validateEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
 
+  // Create payment in DB and start polling
+  const createPayment = useCallback(async (selectedCoin: SelectedCoin) => {
+    setPayLoading(true); setPayError('')
+    try {
+      const res = await fetch('/api/create-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          planId: plan.id,
+          planName: plan.name,
+          amount: parseFloat(finalPrice),
+          coin: selectedCoin.id,
+          network: selectedCoin.id === 'usdt' ? selectedCoin.network.match(/(trc20|bep20|erc20)/i)?.[0]?.toLowerCase() ?? null : null,
+          email,
+          promoCode: promoApplied ? promo : null,
+          discountAmount: promoApplied ? discount : 0,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) { setPayError(data.error ?? 'Failed to create payment'); return }
+      setOrderId(data.orderId)
+      setPayAddress(data.address)
+      setOriginalAddress(data.address)
+      setPayStatus('WAIT')
+      setPaymentCount(0)
+    } catch {
+      setPayError('Network error. Please try again.')
+    } finally {
+      setPayLoading(false)
+    }
+  }, [plan, finalPrice, email, promo, promoApplied, discount])
+
+  // Poll payment status every 5s
+  const pollStatus = useCallback(async (oid: string) => {
+    try {
+      const res = await fetch(`/api/payment-status?orderId=${oid}`)
+      if (!res.ok) return
+      const data = await res.json()
+      setPayStatus(data.status)
+      setPaymentCount(data.paymentCount ?? 0)
+      if (data.status === 'PARTIAL' && data.address) setPayAddress(data.address)
+      if (data.status === 'PAID' || data.status === 'EXPIRED') {
+        if (pollRef.current) clearInterval(pollRef.current)
+      }
+    } catch {}
+  }, [])
+
+  // Start/stop polling when orderId changes
+  useEffect(() => {
+    if (!orderId) return
+    pollRef.current = setInterval(() => pollStatus(orderId), 5000)
+    return () => { if (pollRef.current) clearInterval(pollRef.current) }
+  }, [orderId, pollStatus])
+
+  // Stop polling on unmount
+  useEffect(() => {
+    return () => { if (pollRef.current) clearInterval(pollRef.current) }
+  }, [])
+
   const handleSelectCoin = (c: typeof COINS[0]) => {
     if (!email.trim() || !validateEmail(email)) {
       setEmailError('Please enter a valid email address before proceeding')
@@ -220,18 +290,26 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
     }
     setEmailError('')
     if (c.networks) { setPendingCoin(c); setStep('network') }
-    else { setCoin({ id: c.id, name: c.name, symbol: c.symbol, address: c.address, network: c.network, color: c.color }); setStep('details') }
+    else {
+      const selected: SelectedCoin = { id: c.id, name: c.name, symbol: c.symbol, address: c.address, network: c.network, color: c.color }
+      setCoin(selected)
+      setStep('details')
+      createPayment(selected)
+    }
   }
 
   const handleSelectNetwork = (net: { id: string; label: string; sublabel: string; address: string }) => {
     if (!pendingCoin) return
-    setCoin({ id: pendingCoin.id, name: pendingCoin.name, symbol: pendingCoin.symbol, address: net.address, network: `${pendingCoin.symbol} ${net.label} (${net.sublabel})`, color: pendingCoin.color })
+    const selected: SelectedCoin = { id: pendingCoin.id, name: pendingCoin.name, symbol: pendingCoin.symbol, address: net.address, network: `${pendingCoin.symbol} ${net.label} (${net.sublabel})`, color: pendingCoin.color }
+    setCoin(selected)
     setStep('details')
+    createPayment(selected)
   }
 
   const handleCopy = () => {
-    if (!coin) return
-    navigator.clipboard.writeText(coin.address)
+    const addr = payAddress ?? coin?.address
+    if (!addr) return
+    navigator.clipboard.writeText(addr)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -646,7 +724,64 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
                       </div>
                     </div>
 
-                    {/* QR + Address */}
+                    {/* Payment status tracker */}
+                    {payLoading && (
+                      <div className="flex items-center gap-3 p-4 rounded-xl border" style={{ background: 'oklch(0.12 0.005 240)', borderColor: 'oklch(0.22 0.007 240 / 0.50)' }}>
+                        <Loader2 className="h-4 w-4 animate-spin text-primary flex-shrink-0" />
+                        <span className="text-sm text-muted-foreground">Creating secure payment address...</span>
+                      </div>
+                    )}
+                    {payError && (
+                      <div className="flex items-center gap-3 p-4 rounded-xl border" style={{ background: 'oklch(0.65 0.25 25 / 0.06)', borderColor: 'oklch(0.65 0.25 25 / 0.40)' }}>
+                        <AlertTriangle className="h-4 w-4 text-destructive flex-shrink-0" />
+                        <span className="text-sm text-destructive">{payError}</span>
+                        <button onClick={() => coin && createPayment(coin)} className="ml-auto text-xs text-primary underline flex items-center gap-1">
+                          <RefreshCw className="h-3 w-3" /> Retry
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Status badges */}
+                    {payStatus && (
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <div className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black')}
+                          style={payStatus === 'PAID'
+                            ? { background: 'oklch(0.72 0.17 158 / 0.12)', border: '1px solid oklch(0.72 0.17 158 / 0.35)', color: 'oklch(0.72 0.17 158)' }
+                            : payStatus === 'PARTIAL'
+                            ? { background: 'oklch(0.78 0.18 78 / 0.10)', border: '1px solid oklch(0.78 0.18 78 / 0.35)', color: 'oklch(0.78 0.18 78)' }
+                            : payStatus === 'EXPIRED'
+                            ? { background: 'oklch(0.65 0.25 25 / 0.08)', border: '1px solid oklch(0.65 0.25 25 / 0.35)', color: 'oklch(0.65 0.25 25)' }
+                            : { background: 'oklch(0.65 0.18 248 / 0.10)', border: '1px solid oklch(0.65 0.18 248 / 0.35)', color: 'oklch(0.68 0.18 248)' }}>
+                          <span className="w-1.5 h-1.5 rounded-full animate-pulse flex-shrink-0" style={{
+                            background: payStatus === 'PAID' ? 'oklch(0.72 0.17 158)' : payStatus === 'PARTIAL' ? 'oklch(0.78 0.18 78)' : payStatus === 'EXPIRED' ? 'oklch(0.65 0.25 25)' : 'oklch(0.68 0.18 248)',
+                          }} />
+                          {payStatus === 'WAIT' && 'Awaiting payment'}
+                          {payStatus === 'PARTIAL' && '1st payment received — send again to same address'}
+                          {payStatus === 'PAID' && 'Payment confirmed!'}
+                          {payStatus === 'EXPIRED' && 'Payment expired'}
+                        </div>
+                        {payStatus !== 'WAIT' && payStatus !== 'EXPIRED' && (
+                          <span className="text-xs text-muted-foreground">Step {paymentCount}/2</span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* PAID screen */}
+                    {payStatus === 'PAID' && (
+                      <div className="p-6 rounded-2xl border text-center flex flex-col items-center gap-4"
+                        style={{ background: 'oklch(0.72 0.17 158 / 0.06)', borderColor: 'oklch(0.72 0.17 158 / 0.30)' }}>
+                        <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: 'oklch(0.72 0.17 158 / 0.15)', border: '2px solid oklch(0.72 0.17 158 / 0.40)' }}>
+                          <Check className="h-8 w-8 text-primary" />
+                        </div>
+                        <div>
+                          <p className="text-xl font-black text-primary">Payment Complete</p>
+                          <p className="text-sm text-muted-foreground mt-1">Your subscription is being activated. Check your email for confirmation.</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* QR + Address (show while not paid) */}
+                    {payStatus !== 'PAID' && !payLoading && (payAddress || coin.address) && (
                     <div>
                       <p className="text-sm font-semibold mb-4 text-muted-foreground">
                         Send exactly{' '}
@@ -662,10 +797,11 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
                         <div className="p-2.5 bg-white rounded-2xl border-2 flex-shrink-0 shadow-xl self-center sm:self-start" style={{ borderColor: `${coin.color}33` }}>
                           <img
                             src={(() => {
+                              const addr = payAddress ?? coin.address
                               const amt = getCryptoAmount(coin.id)
                               const uriSchemes: Record<string, string> = { btc: 'bitcoin', eth: 'ethereum', ltc: 'litecoin' }
                               const scheme = uriSchemes[coin.id]
-                              const qrData = scheme && amt ? `${scheme}:${coin.address}?amount=${amt}` : coin.address
+                              const qrData = scheme && amt ? `${scheme}:${addr}?amount=${amt}` : addr
                               return `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(qrData)}`
                             })()}
                             alt={`${coin.symbol} QR`}
@@ -679,9 +815,15 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
                           <div>
                             <Label className="text-[9px] uppercase tracking-[0.18em] text-muted-foreground mb-2 block font-black">{coin.symbol} Address</Label>
                             <div className="p-3.5 rounded-xl border font-mono text-sm break-all leading-relaxed select-all"
-                              style={{ background: 'oklch(0.115 0.005 240)', borderColor: 'oklch(0.22 0.007 240 / 0.60)', color: 'oklch(0.85 0.005 240)' }}>
-                              {coin.address}
+                              style={{ background: 'oklch(0.115 0.005 240)', borderColor: `${coin.color}33`, color: 'oklch(0.85 0.005 240)' }}>
+                              {payAddress ?? coin.address}
                             </div>
+                            {payStatus === 'PARTIAL' && originalAddress && payAddress !== originalAddress && (
+                              <p className="text-[10px] text-muted-foreground mt-1.5 flex items-center gap-1">
+                                <RefreshCw className="h-3 w-3" />
+                                Address updated after 1st payment
+                              </p>
+                            )}
                           </div>
                           <Button
                             onClick={handleCopy}
@@ -697,8 +839,10 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
                         </div>
                       </div>
                     </div>
+                    )}
 
                     {/* Warning */}
+                    {payStatus !== 'PAID' && (
                     <div className="p-4 rounded-xl border text-sm leading-relaxed"
                       style={{ background: 'oklch(0.78 0.18 78 / 0.06)', borderColor: 'oklch(0.78 0.18 78 / 0.25)', color: 'oklch(0.80 0.14 78)' }}>
                       <p className="font-black mb-1 flex items-center gap-2">
@@ -714,6 +858,7 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
                         via <strong className="text-foreground">{coin.network}</strong> only. Wrong network = permanent loss. After sending, contact support with your TX ID.
                       </p>
                     </div>
+                    )}
 
                     {/* Promo (if not yet applied) */}
                     {!promoApplied && (
