@@ -1,64 +1,74 @@
 import { NextResponse } from 'next/server'
+import { sql } from '@/lib/db'
+import { getSessionFromRequest } from '@/lib/server-auth'
 
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const { amount, planId, planName } = body
+    const { planId, planName, amount, coin, network, email, promoCode, discountAmount, deviceFingerprint } = body
 
-    console.log('[v0] Creating payment for plan:', planName, 'Amount:', amount)
-
-    const merchantKey = process.env.OXAPAY_MERCHANT_KEY
-
-    if (!merchantKey) {
-      console.error('[v0] OXAPAY_MERCHANT_KEY is not set')
-      return NextResponse.json(
-        { error: 'Payment configuration error' },
-        { status: 500 }
-      )
+    if (!planId || !amount || !coin) {
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
 
-    // Create payment with OxaPay API
-    const oxapayResponse = await fetch('https://api.oxapay.com/merchants/request', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        merchant: merchantKey,
-        amount: amount,
-        currency: 'USD',
-        lifeTime: 30, // Payment link expires in 30 minutes
-        feePaidByPayer: 0,
-        underPaidCover: 2,
-        callbackUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/payment-callback`,
-        returnUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/payment-success?plan=${planId}`,
-        description: `ROLF OTP - ${planName} Plan`,
-        orderId: `rolf-${planId}-${Date.now()}`,
-      }),
+    // Get user id from session if logged in
+    let userId: number | null = null
+    try {
+      const session = await getSessionFromRequest(request)
+      if (session) userId = session.id
+    } catch {}
+
+    // Get the primary address for this coin/network
+    const addrRows = await sql`
+      SELECT id, address FROM crypto_addresses
+      WHERE coin = ${coin}
+        AND (network = ${network ?? null} OR (network IS NULL AND ${network ?? null} IS NULL))
+        AND type = 'primary'
+        AND is_active = TRUE
+      LIMIT 1
+    `
+
+    if (addrRows.length === 0) {
+      return NextResponse.json({ error: 'No address configured for this coin' }, { status: 400 })
+    }
+
+    const primaryAddr = addrRows[0]
+    const orderId = `pay-${planId}-${Date.now()}`
+
+    // Create payment record
+    const inserted = await sql`
+      INSERT INTO payments (
+        user_id, plan_id, amount_usd, coin, network,
+        pay_to_address, status, email, promo_code,
+        discount_amount, device_fingerprint, order_id
+      ) VALUES (
+        ${userId}, ${planId}, ${amount}, ${coin}, ${network ?? null},
+        ${primaryAddr.address}, 'WAIT', ${email ?? null}, ${promoCode ?? null},
+        ${discountAmount ?? 0}, ${deviceFingerprint ?? null}, ${orderId}
+      )
+      RETURNING id, order_id, pay_to_address, coin, network, amount_usd, status
+    `
+
+    const payment = inserted[0]
+
+    // Log address history
+    await sql`
+      INSERT INTO payment_address_history (payment_id, original_address)
+      VALUES (${payment.id}, ${primaryAddr.address})
+    `
+
+    return NextResponse.json({
+      success: true,
+      orderId: payment.order_id,
+      paymentId: payment.id,
+      address: payment.pay_to_address,
+      coin: payment.coin,
+      network: payment.network,
+      amount: payment.amount_usd,
+      status: payment.status,
     })
-
-    const oxapayData = await oxapayResponse.json()
-
-    console.log('[v0] OxaPay response:', oxapayData)
-
-    if (oxapayData.result === 100 && oxapayData.payLink) {
-      return NextResponse.json({
-        success: true,
-        paymentUrl: oxapayData.payLink,
-        trackId: oxapayData.trackId,
-      })
-    } else {
-      console.error('[v0] OxaPay error:', oxapayData.message)
-      return NextResponse.json(
-        { error: oxapayData.message || 'Payment creation failed' },
-        { status: 400 }
-      )
-    }
   } catch (error) {
-    console.error('[v0] Payment creation error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    console.error('[payment] create error:', error)
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
