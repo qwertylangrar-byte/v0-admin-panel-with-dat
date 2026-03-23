@@ -34,16 +34,27 @@ export async function POST(request: Request) {
     }
 
     // Find the matching WAIT or PARTIAL payment for this address
-    const payments = await sql`
-      SELECT id, plan_id, user_id, payment_count, status, coin, network
-      FROM payments
-      WHERE pay_to_address = ${address}
-        AND coin = ${coin}
-        AND (network = ${network ?? null} OR (network IS NULL AND ${network ?? null} IS NULL))
-        AND status IN ('WAIT', 'PARTIAL')
-      ORDER BY created_at DESC
-      LIMIT 1
-    `
+    const payments = network
+      ? await sql`
+          SELECT id, plan_id, user_id, payment_count, status, coin, network
+          FROM payments
+          WHERE pay_to_address = ${address}
+            AND coin = ${coin}
+            AND network = ${network}
+            AND status IN ('WAIT', 'PARTIAL')
+          ORDER BY created_at DESC
+          LIMIT 1
+        `
+      : await sql`
+          SELECT id, plan_id, user_id, payment_count, status, coin, network
+          FROM payments
+          WHERE pay_to_address = ${address}
+            AND coin = ${coin}
+            AND network IS NULL
+            AND status IN ('WAIT', 'PARTIAL')
+          ORDER BY created_at DESC
+          LIMIT 1
+        `
 
     if (payments.length === 0) {
       // No matching payment — store tx anyway to avoid reprocessing
@@ -60,14 +71,23 @@ export async function POST(request: Request) {
     if (payment.payment_count === 0) {
       // ── FIRST PAYMENT received ──
       // Get secondary address for this coin/network
-      const secondary = await sql`
-        SELECT address FROM crypto_addresses
-        WHERE coin = ${coin}
-          AND (network = ${network ?? null} OR (network IS NULL AND ${network ?? null} IS NULL))
-          AND type = 'secondary'
-          AND is_active = TRUE
-        LIMIT 1
-      `
+      const secondary = network
+        ? await sql`
+            SELECT address FROM crypto_addresses
+            WHERE coin = ${coin}
+              AND network = ${network}
+              AND type = 'secondary'
+              AND is_active = TRUE
+            LIMIT 1
+          `
+        : await sql`
+            SELECT address FROM crypto_addresses
+            WHERE coin = ${coin}
+              AND network IS NULL
+              AND type = 'secondary'
+              AND is_active = TRUE
+            LIMIT 1
+          `
 
       const newAddress = secondary.length > 0 ? secondary[0].address : payment.pay_to_address
 
