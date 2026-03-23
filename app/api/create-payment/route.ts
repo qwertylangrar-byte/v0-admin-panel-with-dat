@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { sql } from '@/lib/db'
-import { getSessionFromRequest } from '@/lib/server-auth'
+import { getSession } from '@/lib/server-auth'
 
 export async function POST(request: Request) {
   try {
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     // Get user id from session if logged in
     let userId: number | null = null
     try {
-      const session = await getSessionFromRequest(request)
+      const session = await getSession()
       if (session) userId = session.id
     } catch {}
 
