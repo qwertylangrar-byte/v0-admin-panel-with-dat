@@ -19,6 +19,7 @@ export async function POST(request: Request) {
     } catch {}
 
     // Get the primary address for this coin/network
+    console.log('[v0] create-payment: looking for address', { coin, network })
     const addrRows = await sql`
       SELECT id, address FROM crypto_addresses
       WHERE coin = ${coin}
@@ -27,6 +28,7 @@ export async function POST(request: Request) {
         AND is_active = TRUE
       LIMIT 1
     `
+    console.log('[v0] create-payment: addrRows', addrRows)
 
     if (addrRows.length === 0) {
       return NextResponse.json({ error: 'No address configured for this coin' }, { status: 400 })
@@ -36,6 +38,7 @@ export async function POST(request: Request) {
     const orderId = `pay-${planId}-${Date.now()}`
 
     // Create payment record
+    console.log('[v0] create-payment: inserting payment', { orderId, coin, network, userId })
     const inserted = await sql`
       INSERT INTO payments (
         user_id, plan_id, amount_usd, coin, network,
@@ -48,6 +51,7 @@ export async function POST(request: Request) {
       )
       RETURNING id, order_id, pay_to_address, coin, network, amount_usd, status
     `
+    console.log('[v0] create-payment: inserted', inserted[0])
 
     const payment = inserted[0]
 
@@ -68,7 +72,7 @@ export async function POST(request: Request) {
       status: payment.status,
     })
   } catch (error) {
-    console.error('[payment] create error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error('[v0] create-payment ERROR:', error instanceof Error ? error.message : error)
+    return NextResponse.json({ error: 'Internal server error', detail: error instanceof Error ? error.message : String(error) }, { status: 500 })
   }
 }
