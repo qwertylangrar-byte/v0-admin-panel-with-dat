@@ -11,8 +11,10 @@ export async function GET() {
       FROM crypto_addresses
       ORDER BY coin ASC, type ASC
     `
+    console.log('[v0] addresses API returned rows:', addresses.length)
     return NextResponse.json({ addresses })
   } catch (e: unknown) {
+    console.log('[v0] addresses API error:', (e as Error).message)
     return NextResponse.json({ error: (e as Error).message }, { status: 500 })
   }
 }
