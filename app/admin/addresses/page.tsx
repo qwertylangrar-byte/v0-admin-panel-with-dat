@@ -59,14 +59,11 @@ export default function AdminAddressesPage() {
     setLoading(true)
     try {
       const res = await fetch('/api/admin/addresses', { credentials: 'include' })
-      console.log('[v0] addresses status:', res.status)
       if (res.status === 401) { window.location.href = '/admin/login'; return }
       const data = await res.json()
-      console.log('[v0] addresses data:', JSON.stringify(data).slice(0, 300))
       if (data?.addresses) setAddresses(data.addresses)
-      else console.log('[v0] no addresses field in response')
-    } catch (e) {
-      console.log('[v0] addresses fetch error:', e)
+    } catch {
+      // silent
     } finally {
       setLoading(false)
     }
