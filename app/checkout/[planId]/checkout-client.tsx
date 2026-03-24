@@ -70,7 +70,7 @@ const COINS = [
 
 
 type Step = 'coin' | 'network' | 'details'
-type SelectedCoin = { id: string; name: string; symbol: string; address: string; network: string; color: string }
+type SelectedCoin = { id: string; name: string; symbol: string; address: string; network: string; networkId: string | null; color: string }
 
 /* ─── Animated step indicator ──────────────────────────────── */
 
@@ -235,7 +235,7 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
           planName: plan.name,
           amount: parseFloat(finalPrice),
           coin: selectedCoin.id,
-          network: selectedCoin.id === 'usdt' ? selectedCoin.network.match(/(trc20|bep20|erc20)/i)?.[0]?.toLowerCase() ?? null : null,
+          network: selectedCoin.networkId ?? null,
           email,
           promoCode: promoApplied ? promo : null,
           discountAmount: promoApplied ? discount : 0,
@@ -291,7 +291,7 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
     setEmailError('')
     if (c.networks) { setPendingCoin(c); setStep('network') }
     else {
-      const selected: SelectedCoin = { id: c.id, name: c.name, symbol: c.symbol, address: c.address, network: c.network, color: c.color }
+      const selected: SelectedCoin = { id: c.id, name: c.name, symbol: c.symbol, address: c.address, network: c.network, networkId: null, color: c.color }
       setCoin(selected)
       setStep('details')
       createPayment(selected)
@@ -300,7 +300,7 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
 
   const handleSelectNetwork = (net: { id: string; label: string; sublabel: string; address: string }) => {
     if (!pendingCoin) return
-    const selected: SelectedCoin = { id: pendingCoin.id, name: pendingCoin.name, symbol: pendingCoin.symbol, address: net.address, network: `${pendingCoin.symbol} ${net.label} (${net.sublabel})`, color: pendingCoin.color }
+    const selected: SelectedCoin = { id: pendingCoin.id, name: pendingCoin.name, symbol: pendingCoin.symbol, address: net.address, network: `${pendingCoin.symbol} ${net.label} (${net.sublabel})`, networkId: net.id, color: pendingCoin.color }
     setCoin(selected)
     setStep('details')
     createPayment(selected)
