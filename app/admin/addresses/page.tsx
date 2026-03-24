@@ -59,8 +59,9 @@ export default function AdminAddressesPage() {
     setLoading(true)
     try {
       const res = await fetch('/api/admin/addresses', { credentials: 'include' })
+      if (res.status === 401) { window.location.href = '/admin/login'; return }
       const data = await res.json()
-      if (res.ok) setAddresses(data.addresses)
+      if (data?.addresses) setAddresses(data.addresses)
     } finally {
       setLoading(false)
     }
