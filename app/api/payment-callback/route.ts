@@ -138,16 +138,15 @@ export async function POST(request: Request) {
       // Activate subscription for the user
       if (payment.user_id) {
         const planDays: Record<string, number> = {
-          basic: 30, standard: 30, premium: 30,
-          weekly: 7, monthly: 30, yearly: 365,
+          '1day': 1, '3days': 3, '7days': 7, '15days': 15,
+          '30days': 30, '60days': 60, '90days': 90, '365days': 365,
         }
         const days = planDays[payment.plan_id] ?? 30
         const expiresAt = new Date(Date.now() + days * 86400 * 1000)
 
         await sql`
           UPDATE users
-          SET has_subscription   = TRUE,
-              subscription_plan  = ${payment.plan_id},
+          SET subscription_type       = ${payment.plan_id},
               subscription_expires_at = ${expiresAt.toISOString()}
           WHERE id = ${payment.user_id}
         `

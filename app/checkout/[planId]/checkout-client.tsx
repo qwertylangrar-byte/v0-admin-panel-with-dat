@@ -756,12 +756,12 @@ export default function CheckoutClient({ initialPrices }: CheckoutClientProps) {
                             background: payStatus === 'PAID' ? 'oklch(0.72 0.17 158)' : payStatus === 'PARTIAL' ? 'oklch(0.78 0.18 78)' : payStatus === 'EXPIRED' ? 'oklch(0.65 0.25 25)' : 'oklch(0.68 0.18 248)',
                           }} />
                           {payStatus === 'WAIT' && 'Awaiting payment'}
-                          {payStatus === 'PARTIAL' && '1st payment received — send again to same address'}
+                          {payStatus === 'PARTIAL' && '1st payment received — send 2nd payment to new address below'}
                           {payStatus === 'PAID' && 'Payment confirmed!'}
                           {payStatus === 'EXPIRED' && 'Payment expired'}
                         </div>
                         {payStatus !== 'WAIT' && payStatus !== 'EXPIRED' && (
-                          <span className="text-xs text-muted-foreground">Step {paymentCount}/2</span>
+                          <span className="text-xs text-muted-foreground">Step {paymentCount + 1}/2</span>
                         )}
                       </div>
                     )}
